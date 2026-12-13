@@ -16,3 +16,6 @@ __pycache__/
 .venv/
 __pycache__/
 static/meal-images/
+
+# Private family recipe photographs
+static/recipe-images/

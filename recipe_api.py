@@ -147,7 +147,13 @@ def validate_recipe(data):
     )
 
 
-def create_recipe_blueprint(connection_factory):
+from recipe_images import IMAGE_DIR, remove_recipe_image
+
+
+def create_recipe_blueprint(
+    connection_factory,
+    image_dir=IMAGE_DIR
+):
 
     api = Blueprint("recipe_api", __name__)
 
@@ -368,14 +374,26 @@ def create_recipe_blueprint(connection_factory):
 
             with conn:
 
-                cursor = conn.execute("""
+                conn.execute("BEGIN IMMEDIATE")
+
+                recipe = conn.execute("""
+                    SELECT photo_path
+                    FROM recipes
+                    WHERE id = ?
+                """, (recipe_id,)).fetchone()
+
+                if recipe is None:
+                    return jsonify(error="Recipe not found"), 404
+
+                photo_path = recipe["photo_path"]
+
+                conn.execute("""
                     DELETE FROM recipes
                     WHERE id = ?
                 """, (recipe_id,))
 
-                if cursor.rowcount == 0:
-                    return jsonify(error="Recipe not found"), 404
+        remove_recipe_image(photo_path, image_dir)
 
-            return jsonify(message="Recipe deleted")
+        return jsonify(message="Recipe deleted")
 
     return api

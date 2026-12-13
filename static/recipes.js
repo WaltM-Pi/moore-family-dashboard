@@ -352,6 +352,22 @@
                 `${recipe.category} · `
                 + `${recipe.ingredient_count} ingredients`;
 
+            const photo = window.recipePhotos.createImage(
+                recipe,
+                "recipe-card-photo"
+            );
+
+            if (photo) {
+
+                photo.addEventListener("error", () => {
+                    symbol.hidden = false;
+                });
+
+                symbol.hidden = true;
+
+                card.appendChild(photo);
+            }
+
             card.append(symbol, title, meta, count);
 
             card.addEventListener("click", () => {
@@ -420,6 +436,29 @@
             + ` · ${recipe.prep_time + recipe.cook_time} min`;
 
         details.append(back, heading, meta);
+
+        const photoControls =
+            window.recipePhotos.createPhotoControls(
+                recipe,
+                photoPath => {
+
+                    if (activeRecipe?.id !== recipe.id) {
+                        return;
+                    }
+
+                    activeRecipe.photo_path = photoPath;
+
+                    renderRecipeDetails();
+
+                    status(
+                        photoPath
+                            ? "Recipe photo saved."
+                            : "Recipe photo removed."
+                    );
+                }
+            );
+
+        details.appendChild(photoControls);
 
         const actions = document.createElement("div");
 

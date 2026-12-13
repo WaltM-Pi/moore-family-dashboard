@@ -1147,6 +1147,18 @@ def init_recipe_book():
             initialize_recipe_database(conn)
 
 
+
+# ========================================
+# FAMILY RECIPE PHOTOGRAPHS
+# ========================================
+
+from recipe_photo_api import create_recipe_photo_blueprint
+
+app.register_blueprint(
+    create_recipe_photo_blueprint(get_db_connection)
+)
+
+
 if __name__ == "__main__":
     init_db()
     init_recipe_book()
