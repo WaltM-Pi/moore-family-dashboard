@@ -57,6 +57,23 @@
 
             </div>
 
+            <label class="recipe-grocery-option">
+
+                <input type="checkbox"
+                       class="recipe-generate-groceries"
+                       checked>
+
+                <span>
+                    Automatically add required groceries
+                </span>
+
+            </label>
+
+            <p class="recipe-grocery-description">
+                Matching ingredients will be combined
+                using your Smart Grocery List.
+            </p>
+
             <button type="button"
                     class="recipe-scheduling-submit">
 
@@ -93,7 +110,32 @@
             ".recipe-scheduling-ingredients"
         );
 
+        const generateGroceries = section.querySelector(
+            ".recipe-generate-groceries"
+        );
+
+        const groceryDescription = section.querySelector(
+            ".recipe-grocery-description"
+        );
+
         let busy = false;
+
+        function updateGroceryOption() {
+
+            submit.textContent = generateGroceries.checked
+                ? "Schedule Dinner & Add Groceries"
+                : "Schedule Dinner Only";
+
+            groceryDescription.hidden =
+                !generateGroceries.checked;
+        }
+
+        generateGroceries.addEventListener(
+            "change",
+            updateGroceryOption
+        );
+
+        updateGroceryOption();
 
         dateInput.value = localDateString(new Date());
 
@@ -117,6 +159,8 @@
             const mealDate = dateInput.value;
 
             const servings = getServings();
+
+            const generate = generateGroceries.checked;
 
             if (!mealDate || !dateInput.checkValidity()) {
 
@@ -144,11 +188,18 @@
 
             dateInput.disabled = true;
 
+            generateGroceries.disabled = true;
+
             try {
 
                 const confirmed = await familyConfirm(
                     `Schedule "${recipe.title}" for `
-                    + `${servings} servings on ${mealDate}?`,
+                    + `${servings} servings on ${mealDate}?`
+                    + (
+                        generate
+                            ? " Required groceries will also be added."
+                            : " Groceries will not be added automatically."
+                    ),
                     {
                         title: "Schedule Dinner?",
                         confirmText: "Schedule Dinner"
@@ -173,7 +224,8 @@
 
                         body: JSON.stringify({
                             meal_date: mealDate,
-                            servings
+                            servings,
+                            generate_groceries: generate
                         })
                     }
                 );
@@ -204,6 +256,16 @@
                 status.textContent =
                     `Successfully scheduled for ${mealDate}!`;
 
+                if (result.groceries_generated) {
+
+                    const groceries = result.grocery_result;
+
+                    status.textContent +=
+                        ` ${groceries.added} grocery requirements processed.`
+                        + ` ${groceries.merged} merged with existing items.`
+                        + ` ${groceries.skipped} already covered or transferred.`;
+                }
+
                 if (typeof onScheduled === "function") {
 
                     try {
@@ -233,6 +295,8 @@
                 submit.disabled = false;
 
                 dateInput.disabled = false;
+
+                generateGroceries.disabled = false;
             }
         });
 

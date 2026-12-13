@@ -395,5 +395,225 @@ class RecipeScheduleIntegrationTests(unittest.TestCase):
         )
 
 
+
+    def schedule_with_groceries(
+        self,
+        meal_date="2030-01-01",
+        servings=6,
+        generate=True
+    ):
+
+        return self.client.post(
+            self.endpoint + "/schedule",
+            json={
+                "meal_date": meal_date,
+                "servings": servings,
+                "generate_groceries": generate
+            }
+        )
+
+    def test_automatic_grocery_generation(self):
+
+        response = self.schedule_with_groceries()
+
+        self.assertEqual(response.status_code, 201)
+
+        data = response.get_json()
+
+        self.assertTrue(data["groceries_generated"])
+
+        self.assertEqual(
+            data["grocery_result"]["added"], 2
+        )
+
+        self.assertEqual(
+            self.count("grocery_contributions"), 2
+        )
+
+    def test_automatic_scaled_quantities(self):
+
+        response = self.schedule_with_groceries(
+            servings=8
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        with closing(self.connect()) as conn:
+
+            turkey = conn.execute("""
+                SELECT amount, unit
+                FROM grocery_contributions
+                WHERE canonical_name = 'ground turkey'
+            """).fetchone()
+
+        self.assertAlmostEqual(turkey["amount"], 32)
+
+        self.assertEqual(turkey["unit"], "oz")
+
+    def test_automatic_groceries_disabled(self):
+
+        response = self.schedule_with_groceries(
+            generate=False
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        self.assertFalse(
+            response.get_json()["groceries_generated"]
+        )
+
+        self.assertEqual(
+            self.count("grocery_contributions"), 0
+        )
+
+    def test_invalid_grocery_option(self):
+
+        for value in ["yes", 1, None, []]:
+
+            with self.subTest(value=value):
+
+                response = self.schedule_with_groceries(
+                    generate=value
+                )
+
+                self.assertEqual(
+                    response.status_code, 400
+                )
+
+        self.assertEqual(self.count("meals"), 0)
+
+    def test_automatic_duplicate_scheduling(self):
+
+        first = self.schedule_with_groceries()
+
+        second = self.schedule_with_groceries()
+
+        self.assertEqual(first.status_code, 201)
+
+        self.assertEqual(second.status_code, 409)
+
+        self.assertEqual(self.count("meals"), 1)
+
+        self.assertEqual(
+            self.count("grocery_contributions"), 2
+        )
+
+    def test_automatic_grocery_consolidation(self):
+
+        first = self.schedule_with_groceries(
+            meal_date="2030-01-01",
+            servings=4
+        )
+
+        second = self.schedule_with_groceries(
+            meal_date="2030-01-02",
+            servings=8
+        )
+
+        self.assertEqual(first.status_code, 201)
+
+        self.assertEqual(second.status_code, 201)
+
+        with closing(self.connect()) as conn:
+
+            turkey = conn.execute("""
+                SELECT SUM(amount) AS total,
+                       COUNT(DISTINCT grocery_id) AS items
+                FROM grocery_contributions
+                WHERE canonical_name = 'ground turkey'
+            """).fetchone()
+
+        self.assertAlmostEqual(turkey["total"], 48)
+
+        self.assertEqual(turkey["items"], 1)
+
+    def test_manual_transfer_after_automatic(self):
+
+        response = self.schedule_with_groceries()
+
+        self.assertEqual(response.status_code, 201)
+
+        meal_id = response.get_json()["id"]
+
+        with closing(self.connect()) as conn:
+
+            with conn:
+
+                selected = [
+                    row["id"]
+                    for row in conn.execute("""
+                        SELECT id
+                        FROM meal_ingredients
+                        WHERE meal_id = ?
+                    """, (meal_id,))
+                ]
+
+                result = transfer_smart_ingredients(
+                    conn,
+                    meal_id,
+                    selected
+                )
+
+        self.assertEqual(result["added"], 0)
+
+        self.assertEqual(result["skipped"], 2)
+
+        self.assertEqual(
+            self.count("grocery_contributions"), 2
+        )
+
+    def test_automatic_generation_rollback(self):
+
+        original_transfer = transfer_smart_ingredients
+
+        def fail_after_transfer(conn, meal_id, selected):
+
+            original_transfer(
+                conn,
+                meal_id,
+                selected
+            )
+
+            raise RuntimeError(
+                "Simulated failure after grocery generation"
+            )
+
+        with patch(
+            "smart_grocery.transfer_smart_ingredients",
+            side_effect=fail_after_transfer
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                self.schedule_with_groceries()
+
+        for table in [
+            "meals",
+            "meal_ingredients",
+            "list_items",
+            "grocery_contributions"
+        ]:
+
+            self.assertEqual(self.count(table), 0)
+
+    def test_automatic_original_recipe_preserved(self):
+
+        before = self.client.get(
+            self.endpoint
+        ).get_json()
+
+        response = self.schedule_with_groceries(
+            servings=12
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        after = self.client.get(
+            self.endpoint
+        ).get_json()
+
+        self.assertEqual(before, after)
+
+
 if __name__ == "__main__":
     unittest.main()

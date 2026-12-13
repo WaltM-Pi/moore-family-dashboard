@@ -81,12 +81,16 @@ def schedule_recipe(
     recipe,
     meal_date,
     servings,
-    reconcile
+    reconcile,
+    generate_groceries=False
 ):
 
     validate_meal_date(meal_date)
 
     validate_servings(servings)
+
+    if type(generate_groceries) is not bool:
+        raise ValueError("Invalid grocery generation option")
 
     scaled = scale_recipe(recipe, servings)
 
@@ -135,6 +139,33 @@ def schedule_recipe(
 
     reconcile(conn, meal_id)
 
+    grocery_result = {
+        "added": 0,
+        "skipped": 0,
+        "merged": 0
+    }
+
+    if generate_groceries:
+
+        from smart_grocery import transfer_smart_ingredients
+
+        selected = [
+            row["id"]
+            for row in conn.execute(
+                "SELECT id FROM meal_ingredients "
+                "WHERE meal_id = ? ORDER BY id",
+                (meal_id,)
+            )
+        ]
+
+        if selected:
+
+            grocery_result = transfer_smart_ingredients(
+                conn,
+                meal_id,
+                selected
+            )
+
     return {
         "id": meal_id,
         "recipe_id": recipe["id"],
@@ -142,6 +173,8 @@ def schedule_recipe(
         "meal_date": meal_date,
         "servings": servings,
         "ingredient_count": len(ingredients),
+        "groceries_generated": generate_groceries,
+        "grocery_result": grocery_result,
         "ingredients": [
             {
                 "name": name,

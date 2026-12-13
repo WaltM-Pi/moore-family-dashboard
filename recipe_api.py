@@ -343,6 +343,16 @@ def create_recipe_blueprint(
                 data.get("servings")
             )
 
+            generate_groceries = data.get(
+                "generate_groceries", False
+            )
+
+            if type(generate_groceries) is not bool:
+
+                raise ValueError(
+                    "Invalid grocery generation option"
+                )
+
         except ValueError as error:
 
             return jsonify(
@@ -374,7 +384,8 @@ def create_recipe_blueprint(
                         recipe,
                         meal_date,
                         servings,
-                        reconcile_meal_contributions
+                        reconcile_meal_contributions,
+                        generate_groceries=generate_groceries
                     )
 
             return jsonify(result), 201

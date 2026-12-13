@@ -589,3 +589,55 @@
         min-height: 52px;
     }
 }
+
+/* ========================================
+   AUTOMATIC RECIPE GROCERY GENERATION
+   ======================================== */
+
+.recipe-grocery-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    margin: 16px 0 8px;
+    border-radius: 12px;
+    background: #e5f0e6;
+    color: #365b43;
+    font-weight: 600;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+.recipe-grocery-option input[type="checkbox"] {
+    appearance: auto;
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: #58966a;
+    cursor: pointer;
+}
+
+.recipe-grocery-description {
+    color: var(--muted, #766e80);
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 8px 0 16px;
+}
+
+.recipe-grocery-description[hidden] {
+    display: none;
+}
+
+@media (max-width: 767px) {
+
+    .recipe-grocery-option {
+        min-height: 48px;
+        padding: 12px;
+    }
+
+    .recipe-grocery-option input[type="checkbox"] {
+        width: 26px;
+        height: 26px;
+    }
+}
