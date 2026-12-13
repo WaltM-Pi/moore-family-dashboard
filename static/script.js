@@ -143,7 +143,11 @@ async function loadEvents() {
         const unique = new Map();
 
         results.flat().forEach(event => {
-            unique.set(`${event.id}:${event.date}`, event);
+            unique.set(`${event.id}:${event.date}`, {
+                ...event,
+                original_title: event.title,
+                title: event.display_title || event.title
+            });
         });
 
         events = [...unique.values()].sort((a, b) =>
@@ -454,7 +458,10 @@ eventForm.addEventListener("submit", async function(event) {
         title: document.getElementById("event-title").value.trim(),
         time: document.getElementById("event-time").value,
         category: document.getElementById("event-category").value,
-        recurrence: document.getElementById("event-recurrence").value
+        recurrence: document.getElementById("event-recurrence").value,
+        milestone_year: (
+            milestoneInput.disabled || !milestoneInput.value.trim()
+        ) ? null : Number(milestoneInput.value)
     };
 
     const saveButton = document.getElementById("save-event");
@@ -472,7 +479,8 @@ eventForm.addEventListener("submit", async function(event) {
         });
 
         if (!response.ok) {
-            throw new Error("Unable to save event");
+            const result = await response.json();
+            throw new Error(result.error || "Unable to save event");
         }
 
         eventModal.close();
@@ -482,7 +490,7 @@ eventForm.addEventListener("submit", async function(event) {
     } catch (error) {
 
         console.error(error);
-        alert("Event could not be saved.");
+        alert(error.message || "Event could not be saved.");
 
     } finally {
 

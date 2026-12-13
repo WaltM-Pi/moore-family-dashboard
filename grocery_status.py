@@ -1,66 +1,48 @@
-from collections import Counter
-
-from ingredients import normalize_name
-from smart_grocery import init_smart_grocery
+from grocery_requirements import (
+    calculate_requirements,
+    base_key
+)
 
 
 def ingredient_transfer_status(conn, meal_id, ingredients):
 
-    init_smart_grocery(conn)
-
-    rows = conn.execute("""
-        SELECT c.ingredient_key, l.completed
-        FROM grocery_contributions c
-        JOIN list_items l
-            ON l.id = c.grocery_id
-        WHERE c.meal_id = ?
-        AND l.list_type = 'grocery'
-    """, (meal_id,)).fetchall()
-
-    transferred = {
-        row["ingredient_key"]: row["completed"]
-        for row in rows
+    requirements = {
+        item["id"]: item
+        for item in calculate_requirements(conn, meal_id)
     }
 
-    from grocery_cleanup import init_purchase_history
+    pending = {
+        base_key(row["ingredient_key"])
+        for row in conn.execute("""
+            SELECT c.ingredient_key
+            FROM grocery_contributions c
+            JOIN list_items l ON l.id = c.grocery_id
+            WHERE c.meal_id = ?
+            AND l.list_type = 'grocery'
+            AND l.completed = 0
+        """, (meal_id,))
+    }
 
-    init_purchase_history(conn)
-
-    purchased = conn.execute("""
-        SELECT ingredient_key
-        FROM grocery_purchase_history
-        WHERE meal_id = ?
-    """, (meal_id,)).fetchall()
-
-    for row in purchased:
-        transferred[row["ingredient_key"]] = 1
-
-    occurrences = Counter()
     result = []
 
     for ingredient in ingredients:
 
         item = dict(ingredient)
+        requirement = requirements[item["id"]]
 
-        canonical = normalize_name(item["name"])
+        covered = requirement["covered"]
 
-        signature = (
-            canonical + "|" +
-            item["quantity"].strip().casefold()
+        item["transferred"] = (
+            covered
+            or requirement["ingredient_key"] in pending
         )
 
-        occurrences[signature] += 1
+        item["purchased"] = covered
 
-        key = (
-            signature + "|" +
-            str(occurrences[signature])
-        )
-
-        item["transferred"] = key in transferred
-
-        item["purchased"] = (
-            transferred.get(key) == 1
-        )
+        item["purchased_amount"] = requirement["purchased"]
+        item["outstanding_amount"] = requirement["outstanding"]
+        item["required_amount"] = requirement["required"]
+        item["measurement_unit"] = requirement["unit"]
 
         result.append(item)
 

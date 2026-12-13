@@ -21,6 +21,12 @@ def migrate_calendar(conn):
             NOT NULL DEFAULT 'none'
         """)
 
+    if "milestone_year" not in columns:
+        conn.execute("""
+            ALTER TABLE events
+            ADD COLUMN milestone_year INTEGER
+        """)
+
     conn.execute("""
         CREATE TABLE IF NOT EXISTS event_exceptions (
             event_id INTEGER NOT NULL,
@@ -30,6 +36,10 @@ def migrate_calendar(conn):
                 REFERENCES events(id) ON DELETE CASCADE
         )
     """)
+
+    from calendar_settings import init_calendar_settings
+
+    init_calendar_settings(conn)
 
     conn.commit()
 
@@ -133,6 +143,52 @@ def event_occurs(event, day):
     return day == original
 
 
+def apply_milestone(event, day):
+
+    event["display_title"] = event["title"]
+    event["milestone_age"] = None
+
+    year = event.get("milestone_year")
+    category = event.get("category")
+
+    if (
+        type(year) is not int
+        or year < 1
+        or year > day.year
+        or category not in ("Birthday", "Anniversary")
+        or event.get("recurrence") not in ("none", "yearly")
+    ):
+        return event
+
+    age = day.year - year
+
+    event["milestone_age"] = age
+
+    if category == "Birthday":
+
+        if age == 0:
+            label = "Birth"
+        elif age == 1:
+            label = "1 year old"
+        else:
+            label = f"{age} years old"
+
+    else:
+
+        if age == 0:
+            label = "Wedding day"
+        elif age == 1:
+            label = "1 year"
+        else:
+            label = f"{age} years"
+
+    event["display_title"] = (
+        f'{event["title"]} ({label})'
+    )
+
+    return event
+
+
 def expand_calendar(conn, start, end):
 
     rows = conn.execute("""
@@ -166,13 +222,29 @@ def expand_calendar(conn, start, end):
                     occurrence["date"] = day.isoformat()
                     occurrence["read_only"] = False
 
-                    results.append(occurrence)
+                    results.append(apply_milestone(occurrence, day))
 
             day += timedelta(days=1)
+
+    from calendar_settings import read_calendar_settings
+
+    settings = read_calendar_settings(conn)
 
     for year in range(start.year, end.year + 1):
 
         for holiday in holiday_events(year):
+
+            if (
+                holiday["category"] == "Federal"
+                and not settings["show_federal"]
+            ):
+                continue
+
+            if (
+                holiday["category"] == "Observance"
+                and not settings["show_observances"]
+            ):
+                continue
 
             if start.isoformat() <= holiday["date"] <= end.isoformat():
                 results.append(holiday)

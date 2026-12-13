@@ -1,0 +1,70 @@
+.todo-cleanup {
+    margin-top: 14px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #e5f0e6;
+    color: #42684b;
+}
+
+.todo-cleanup h3 {
+    margin: 0 0 10px;
+    font-size: 16px;
+}
+
+.todo-cleanup-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.todo-cleanup-buttons button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    padding: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.todo-clear-completed {
+    background: #cce2cf;
+    color: #42684b;
+}
+
+.todo-clear-all,
+.todo-confirm {
+    background: #f2dada;
+    color: #984848;
+}
+
+.todo-cancel {
+    background: #ece8f0;
+    color: #514365;
+}
+
+.todo-cleanup-confirm {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+    background: white;
+}
+
+.todo-cleanup-confirm[hidden] {
+    display: none;
+}
+
+.todo-cleanup button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.todo-cleanup-error {
+    color: #984848;
+    font-size: 13px;
+    margin: 6px 0 0;
+}
+
+.todo-cleanup-error:empty {
+    display: none;
+}

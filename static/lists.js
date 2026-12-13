@@ -163,6 +163,16 @@ function renderList(listType, items) {
 
         row.appendChild(checkbox);
         row.appendChild(title);
+        if (
+            listType === "grocery" &&
+            item.completed === 0 &&
+            typeof createGroceryEditButton === "function"
+        ) {
+            row.appendChild(
+                createGroceryEditButton(item)
+            );
+        }
+
         row.appendChild(deleteButton);
 
         container.appendChild(row);
@@ -174,6 +184,10 @@ function renderList(listType, items) {
         typeof groupGroceryRows === "function"
     ) {
         groupGroceryRows(container, items);
+    }
+
+    if (listType === "todo") {
+        renderTodoCleanup(container, items);
     }
 
     if (

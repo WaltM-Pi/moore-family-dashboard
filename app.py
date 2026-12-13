@@ -92,6 +92,9 @@ def init_db():
 
         conn.commit()
 
+        from calendar_engine import migrate_calendar
+        migrate_calendar(conn)
+
 
 # ========================================
 # DASHBOARD HOME PAGE
@@ -198,15 +201,29 @@ def add_event():
     ):
         return jsonify({"error": "Invalid recurrence"}), 400
 
+    milestone_year = data.get("milestone_year")
+
+    if milestone_year is not None:
+
+        if (
+            category not in ("Birthday", "Anniversary")
+            or recurrence not in ("none", "yearly")
+            or type(milestone_year) is not int
+            or not 1 <= milestone_year <= date.fromisoformat(event_date).year
+        ):
+            return jsonify({
+                "error": "Enter a valid starting year for this event"
+            }), 400
+
     with closing(get_db_connection()) as conn:
 
         cursor = conn.execute("""
             INSERT INTO events
-            (date, title, time, category, recurrence)
-            VALUES (?, ?, ?, ?, ?)
+            (date, title, time, category, recurrence, milestone_year)
+            VALUES (?, ?, ?, ?, ?, ?)
         """, (
             event_date, title, event_time,
-            category, recurrence
+            category, recurrence, milestone_year
         ))
 
         event_id = cursor.lastrowid
@@ -287,7 +304,12 @@ def get_list_items(list_type):
 
             from grocery_categories import categorize_groceries
 
-            return jsonify(categorize_groceries(conn))
+            from grocery_edit import grocery_details
+
+            return jsonify([
+                grocery_details(conn, item)
+                for item in categorize_groceries(conn)
+            ])
 
         items = conn.execute("""
             SELECT * FROM list_items
@@ -395,7 +417,28 @@ def update_list_item(list_type, item_id):
             if completed:
                 record_grocery_purchase(conn, item_id)
             else:
-                reverse_grocery_purchase(conn, item_id)
+
+                affected_meals = conn.execute("""
+                    SELECT DISTINCT meal_id
+                    FROM grocery_contributions
+                    WHERE grocery_id = ?
+                """, (item_id,)).fetchall()
+
+                reversed_count = reverse_grocery_purchase(
+                    conn, item_id
+                )
+
+                if reversed_count:
+
+                    from grocery_lifecycle import (
+                        reconcile_meal_contributions
+                    )
+
+                    for meal in affected_meals:
+
+                        reconcile_meal_contributions(
+                            conn, meal["meal_id"]
+                        )
 
         conn.commit()
 
@@ -770,6 +813,236 @@ def weekly_grocery_api():
         conn.commit()
 
     return jsonify(result)
+
+
+
+@app.route(
+    "/api/groceries/<int:item_id>/quantity",
+    methods=["PATCH"]
+)
+def edit_grocery_quantity(item_id):
+
+    from grocery_edit import save_grocery_override
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid data"}), 400
+
+    with closing(get_db_connection()) as conn:
+
+        conn.execute("BEGIN IMMEDIATE")
+
+        try:
+
+            item = save_grocery_override(
+                conn, item_id, data
+            )
+
+        except LookupError as error:
+            return jsonify({"error": str(error)}), 404
+
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+
+        conn.commit()
+
+    return jsonify(item)
+
+
+
+@app.route(
+    "/api/groceries/<int:item_id>/category",
+    methods=["PATCH"]
+)
+def edit_grocery_category(item_id):
+
+    from grocery_categories import save_category_override
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict) or "category" not in data:
+        return jsonify({"error": "Invalid category data"}), 400
+
+    with closing(get_db_connection()) as conn:
+
+        conn.execute("BEGIN IMMEDIATE")
+
+        try:
+            save_category_override(
+                conn, item_id, data["category"]
+            )
+
+        except LookupError as error:
+            return jsonify({"error": str(error)}), 404
+
+        except ValueError as error:
+            return jsonify({"error": str(error)}), 400
+
+        conn.commit()
+
+    return jsonify({"success": True})
+
+
+
+@app.route(
+    "/api/groceries/<int:item_id>/identify",
+    methods=["POST"]
+)
+def identify_grocery_ingredient(item_id):
+
+    from ingredient_ai import (
+        suggest_ingredient,
+        approve_ingredient
+    )
+
+    from grocery_categories import categorize_groceries
+    import requests
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid request"), 400
+
+    action = data.get("action")
+
+    if action not in ("suggest", "approve"):
+        return jsonify(error="Invalid action"), 400
+
+    with closing(get_db_connection()) as conn:
+
+        if action == "approve":
+            conn.execute("BEGIN IMMEDIATE")
+
+        item = next(
+            (
+                row for row in categorize_groceries(conn)
+                if row["id"] == item_id
+            ),
+            None
+        )
+
+        if item is None:
+            return jsonify(error="Grocery not found"), 404
+
+        if item["completed"]:
+            return jsonify(error="Uncheck this item first"), 400
+
+        if not item["ai_eligible"]:
+            return jsonify(
+                error="Ingredient already recognized"
+            ), 409
+
+        name = item["ingredient_lookup_name"]
+
+        if not name or len(name) > 150:
+            return jsonify(error="Invalid ingredient name"), 400
+
+        try:
+
+            if action == "suggest":
+
+                suggestion, cached = suggest_ingredient(
+                    conn, name
+                )
+
+                return jsonify(
+                    suggestion=suggestion,
+                    cached=cached
+                )
+
+            suggestion = approve_ingredient(conn, name)
+            conn.commit()
+
+            return jsonify(
+                success=True,
+                suggestion=suggestion
+            )
+
+        except RuntimeError as error:
+            return jsonify(error=str(error)), 429
+
+        except requests.Timeout:
+            return jsonify(error="Atlas timed out"), 504
+
+        except requests.RequestException:
+            return jsonify(error="AI request failed"), 502
+
+        except (ValueError, TypeError, KeyError):
+            return jsonify(error="Unable to identify ingredient"), 400
+
+
+
+@app.route("/api/todos/clear", methods=["POST"])
+def clear_todos():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid request"), 400
+
+    mode = data.get("mode")
+
+    if mode not in ("completed", "all"):
+        return jsonify(error="Invalid cleanup mode"), 400
+
+    with closing(get_db_connection()) as conn:
+
+        conn.execute("BEGIN IMMEDIATE")
+
+        if mode == "completed":
+
+            cursor = conn.execute("""
+                DELETE FROM list_items
+                WHERE list_type = 'todo'
+                AND completed = 1
+            """)
+
+        else:
+
+            cursor = conn.execute("""
+                DELETE FROM list_items
+                WHERE list_type = 'todo'
+            """)
+
+        deleted = cursor.rowcount
+        conn.commit()
+
+    return jsonify(success=True, deleted=deleted)
+
+
+
+@app.route(
+    "/api/calendar/settings",
+    methods=["GET", "PATCH"]
+)
+def calendar_settings_api():
+
+    from calendar_settings import (
+        read_calendar_settings,
+        save_calendar_settings
+    )
+
+    with closing(get_db_connection()) as conn:
+
+        if request.method == "GET":
+            return jsonify(read_calendar_settings(conn))
+
+        data = request.get_json(silent=True)
+
+        conn.execute("BEGIN IMMEDIATE")
+
+        try:
+            settings = save_calendar_settings(
+                conn, data
+            )
+
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
+
+        conn.commit()
+
+    return jsonify(settings)
 
 
 if __name__ == "__main__":

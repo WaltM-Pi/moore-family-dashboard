@@ -73,85 +73,100 @@ def refresh_grocery_title(conn, grocery_id):
 
 
 def transfer_smart_ingredients(conn, meal_id, selected):
+
+    import math
+
     from ingredients import load_database_catalog
+    from grocery_requirements import (
+        calculate_requirements,
+        base_key
+    )
+    from grocery_lifecycle import refresh_affected_groceries
 
     load_database_catalog()
     init_smart_grocery(conn)
 
-    ingredients = conn.execute("""
-        SELECT *
-        FROM meal_ingredients
-        WHERE meal_id = ?
-        ORDER BY id
-    """, (meal_id,)).fetchall()
+    requirements = calculate_requirements(conn, meal_id)
+
+    quantities = {
+        row["id"]: row["quantity"]
+        for row in conn.execute("""
+            SELECT id, quantity
+            FROM meal_ingredients
+            WHERE meal_id = ?
+        """, (meal_id,))
+    }
 
     added = 0
     skipped = 0
     merged = 0
 
-    occurrences = {}
+    for item in requirements:
 
-    for ingredient in ingredients:
-        name = ingredient["name"]
-        quantity = ingredient["quantity"]
-
-        canonical = normalize_name(name)
-
-        signature = (
-            canonical + "|" +
-            quantity.strip().casefold()
-        )
-
-        occurrences[signature] = (
-            occurrences.get(signature, 0) + 1
-        )
-
-        ingredient_key = (
-            signature + "|" +
-            str(occurrences[signature])
-        )
-
-        if ingredient["id"] not in selected:
+        if item["id"] not in selected:
             continue
 
-        previous = conn.execute("""
-            SELECT id
-            FROM grocery_contributions
-            WHERE meal_id = ?
-            AND ingredient_key = ?
-        """, (meal_id, ingredient_key)).fetchone()
+        key = item["ingredient_key"]
+        name = item["canonical_name"]
+        unit = item["unit"]
+        amount = item["outstanding"]
 
-        from grocery_cleanup import init_purchase_history
+        pending = [
+            row for row in conn.execute("""
+                SELECT c.*
+                FROM grocery_contributions c
+                JOIN list_items l ON l.id = c.grocery_id
+                WHERE c.meal_id = ?
+                AND l.completed = 0
+                AND l.list_type = 'grocery'
+            """, (meal_id,))
+            if base_key(row["ingredient_key"]) == key
+        ]
 
-        init_purchase_history(conn)
+        if amount is None:
+            amount = 0
 
-        purchased = conn.execute("""
-            SELECT 1
-            FROM grocery_purchase_history
-            WHERE meal_id = ?
-            AND ingredient_key = ?
-        """, (meal_id, ingredient_key)).fetchone()
-
-        if previous or purchased:
+        if (
+            not item["covered"]
+            and len(pending) == 1
+            and pending[0]["canonical_name"] == name
+            and pending[0]["unit"] == unit
+            and math.isclose(
+                pending[0]["amount"], amount,
+                abs_tol=1e-9
+            )
+        ):
             skipped += 1
             continue
 
-        shopping_name = canonical_shopping_name(
-            canonical
-        )
+        affected = {
+            row["grocery_id"] for row in pending
+        }
 
-        normalized = normalize_ingredient(
-            shopping_name, quantity
-        )
+        for row in pending:
+            conn.execute("""
+                DELETE FROM grocery_contributions
+                WHERE id = ?
+            """, (row["id"],))
 
-        if normalized:
-            canonical, amount, unit = normalized
-        else:
-            canonical = shopping_name
-            amount = 0
-            unit = "review"
+        refresh_affected_groceries(conn, affected)
 
-        canonical = canonical_shopping_name(canonical)
+        if item["covered"]:
+            skipped += 1
+            continue
+
+        storage_key = key
+        counter = 1
+
+        while conn.execute("""
+            SELECT 1
+            FROM grocery_contributions
+            WHERE meal_id = ?
+            AND ingredient_key = ?
+        """, (meal_id, storage_key)).fetchone():
+
+            storage_key = f"{key}|pending:{counter}"
+            counter += 1
 
         existing = conn.execute("""
             SELECT DISTINCT l.id
@@ -164,44 +179,32 @@ def transfer_smart_ingredients(conn, meal_id, selected):
             AND c.unit = ?
             ORDER BY l.id
             LIMIT 1
-        """, (canonical, unit)).fetchone()
+        """, (name, unit)).fetchone()
 
         if existing:
             grocery_id = existing["id"]
             merged += 1
-
         else:
-            cursor = conn.execute("""
+            grocery_id = conn.execute("""
                 INSERT INTO list_items
-                (list_type, title, completed)
+                    (list_type, title, completed)
                 VALUES ('grocery', ?, 0)
-            """, (canonical.title(),))
-
-            grocery_id = cursor.lastrowid
+            """, (name.title(),)).lastrowid
 
         conn.execute("""
             INSERT INTO grocery_contributions (
-                meal_id,
-                ingredient_key,
-                grocery_id,
-                canonical_name,
-                amount,
-                unit,
+                meal_id, ingredient_key, grocery_id,
+                canonical_name, amount, unit,
                 original_quantity
             )
             VALUES (?, ?, ?, ?, ?, ?, ?)
         """, (
-            meal_id,
-            ingredient_key,
-            grocery_id,
-            canonical,
-            amount,
-            unit,
-            quantity
+            meal_id, storage_key, grocery_id,
+            name, amount, unit,
+            quantities[item["id"]]
         ))
 
         refresh_grocery_title(conn, grocery_id)
-
         added += 1
 
     return {

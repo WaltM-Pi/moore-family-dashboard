@@ -118,6 +118,13 @@ def classify_ingredient(name, lookup):
 
 def categorize_groceries(conn):
 
+    init_category_overrides(conn)
+
+    overrides = dict(conn.execute("""
+        SELECT grocery_id, category
+        FROM grocery_category_overrides
+    """).fetchall())
+
     lookup = load_category_lookup(conn)
 
     rows = conn.execute("""
@@ -153,7 +160,73 @@ def categorize_groceries(conn):
             "id": row["id"],
             "title": row["title"],
             "completed": row["completed"],
-            "category": category
+            "category": overrides.get(row["id"], category),
+            "automatic_category": category,
+            "available_categories": list(CATEGORY_ORDER),
+            "ingredient_lookup_name": canonical_shopping_name(
+                clean_name(name)
+            ),
+            "ai_eligible": (
+                category == "Other"
+                and clean_name(name) not in lookup
+                and canonical_shopping_name(
+                    clean_name(name)
+                ) not in lookup
+            ),
+            "category_override": overrides.get(row["id"])
         })
 
     return results
+
+
+def init_category_overrides(conn):
+
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS grocery_category_overrides (
+            grocery_id INTEGER PRIMARY KEY,
+            category TEXT NOT NULL,
+            FOREIGN KEY(grocery_id)
+                REFERENCES list_items(id)
+                ON DELETE CASCADE
+        )
+    """)
+
+
+def save_category_override(conn, grocery_id, category):
+
+    init_category_overrides(conn)
+
+    item = conn.execute("""
+        SELECT completed FROM list_items
+        WHERE id = ?
+        AND list_type = 'grocery'
+    """, (grocery_id,)).fetchone()
+
+    if item is None:
+        raise LookupError("Grocery item not found")
+
+    if item["completed"]:
+        raise ValueError("Uncheck this item before editing")
+
+    if category is None:
+
+        conn.execute("""
+            DELETE FROM grocery_category_overrides
+            WHERE grocery_id = ?
+        """, (grocery_id,))
+
+        return
+
+    if (
+        not isinstance(category, str)
+        or category not in CATEGORY_ORDER
+    ):
+        raise ValueError("Invalid grocery category")
+
+    conn.execute("""
+        INSERT INTO grocery_category_overrides
+            (grocery_id, category)
+        VALUES (?, ?)
+        ON CONFLICT(grocery_id)
+        DO UPDATE SET category = excluded.category
+    """, (grocery_id, category))

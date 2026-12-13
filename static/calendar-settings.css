@@ -1,0 +1,113 @@
+.calendar-settings-button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    background: #eee5f7;
+    color: #69528f;
+    font-size: 23px;
+    cursor: pointer;
+}
+
+.calendar-settings-dialog {
+    box-sizing: border-box;
+    width: min(480px, 92vw);
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid #ded4e9;
+    border-radius: 20px;
+    padding: 20px;
+    background: white;
+    color: #514365;
+}
+
+.calendar-settings-dialog::backdrop {
+    background: #30244088;
+}
+
+.calendar-settings-form {
+    display: grid;
+    gap: 12px;
+}
+
+.calendar-settings-form h2,
+.calendar-settings-form p {
+    margin: 0;
+}
+
+.calendar-settings-form h2 {
+    color: #69528f;
+}
+
+.calendar-setting-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f1e8fa;
+    cursor: pointer;
+}
+
+.calendar-setting-option input {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    accent-color: #8065a7;
+}
+
+.calendar-setting-option span {
+    display: grid;
+    gap: 5px;
+}
+
+.calendar-setting-option small {
+    color: #776b84;
+    font-size: 12px;
+}
+
+.calendar-settings-note {
+    padding: 12px;
+    border-radius: 10px;
+    background: #e5f0e6;
+    color: #42684b;
+    font-size: 13px;
+}
+
+.calendar-settings-actions {
+    display: flex;
+    gap: 10px;
+}
+
+.calendar-settings-actions button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.settings-cancel {
+    background: #ece8f0;
+    color: #514365;
+}
+
+.settings-save {
+    background: #8065a7;
+    color: white;
+}
+
+.calendar-settings-actions button:disabled {
+    opacity: 0.5;
+}
+
+.calendar-settings-error {
+    color: #984848;
+    font-size: 13px;
+}
+
+.calendar-settings-error:empty {
+    display: none;
+}

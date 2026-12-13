@@ -65,3 +65,72 @@ eventForm.addEventListener("reset", () => {
 });
 
 updateRecurrenceDescription();
+
+
+const milestoneControls = document.createElement("div");
+
+milestoneControls.className = "milestone-controls";
+
+milestoneControls.innerHTML = `
+    <label id="milestone-label" for="event-milestone-year">
+        Starting year (optional)
+    </label>
+
+    <input
+        id="event-milestone-year"
+        type="text"
+        inputmode="numeric"
+        maxlength="4"
+        pattern="[0-9]{1,4}"
+        placeholder="e.g. 2000"
+        autocomplete="off"
+    >
+
+    <small>
+        Atlas automatically calculates the milestone each year.
+    </small>
+`;
+
+recurrenceControls.after(milestoneControls);
+
+const milestoneInput = document.getElementById(
+    "event-milestone-year"
+);
+
+function updateMilestoneControls() {
+
+    const category = recurrenceCategory.value;
+
+    const visible =
+        ["Birthday", "Anniversary"].includes(category)
+        && ["none", "yearly"].includes(recurrenceSelect.value);
+
+    milestoneControls.style.display =
+        visible ? "" : "none";
+
+    milestoneInput.disabled = !visible;
+
+    if (!visible) {
+        milestoneInput.value = "";
+    }
+
+    document.getElementById(
+        "milestone-label"
+    ).textContent = category === "Birthday"
+        ? "Birth year (optional)"
+        : "Wedding / anniversary year (optional)";
+}
+
+recurrenceCategory.addEventListener(
+    "change", updateMilestoneControls
+);
+
+recurrenceSelect.addEventListener(
+    "change", updateMilestoneControls
+);
+
+eventForm.addEventListener("reset", () => {
+    setTimeout(updateMilestoneControls, 0);
+});
+
+updateMilestoneControls();

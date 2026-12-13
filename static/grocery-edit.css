@@ -1,0 +1,220 @@
+.grocery-edit-button {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+    border: 0;
+    border-radius: 10px;
+    background: #eee5f7;
+    color: #69528f;
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.grocery-edit-dialog {
+    box-sizing: border-box;
+    width: min(520px, 92vw);
+    max-height: 92vh;
+    overflow-y: auto;
+    padding: 22px;
+    border: 1px solid #e1d8eb;
+    border-radius: 22px;
+    background: #fff;
+    color: #514365;
+    box-shadow: 0 12px 40px #30244033;
+}
+
+.grocery-edit-dialog::backdrop {
+    background: rgba(37, 26, 50, 0.55);
+}
+
+.grocery-edit-form {
+    display: grid;
+    gap: 12px;
+}
+
+.grocery-edit-form h2,
+.grocery-edit-form h3,
+.edit-recipe-requirement {
+    margin: 0;
+}
+
+.grocery-edit-form h2 {
+    color: #69528f;
+}
+
+.edit-recipe-requirement {
+    background: #e5f0e6;
+    color: #42684b;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.grocery-edit-fields {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.grocery-edit-fields label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    font-weight: 600;
+}
+
+.grocery-edit-fields input,
+.grocery-edit-fields select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px;
+    border: 1px solid #d9cde8;
+    border-radius: 10px;
+    background: #f8f6fb;
+    color: #514365;
+    font-size: 18px;
+}
+
+.grocery-number-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+.grocery-edit-form button {
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.grocery-number-pad button {
+    background: #f1e8fa;
+    color: #69528f;
+    font-size: 21px;
+}
+
+.edit-clear-number {
+    grid-column: 1 / -1;
+}
+
+.grocery-edit-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.edit-save {
+    background: #8065a7;
+    color: white;
+}
+
+.edit-cancel {
+    background: #ece8f0;
+    color: #514365;
+}
+
+.edit-reset {
+    background: #e5f0e6;
+    color: #42684b;
+}
+
+.grocery-edit-error {
+    margin: 0;
+    color: #a04444;
+    font-size: 14px;
+}
+
+.grocery-edit-form button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.grocery-category-edit {
+    display: grid;
+    gap: 10px;
+    padding: 14px;
+    border-radius: 12px;
+    background: #f1e8fa;
+}
+
+.grocery-category-edit label {
+    display: grid;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.grocery-category-edit select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid #d9cde8;
+    border-radius: 10px;
+    padding: 8px;
+    background: white;
+    color: #514365;
+    font-size: 16px;
+}
+
+.edit-save-category {
+    background: #8065a7;
+    color: white;
+}
+
+.grocery-atlas-section {
+    display: grid;
+    gap: 10px;
+    padding: 15px;
+    background: #f1e8fa;
+    border-radius: 14px;
+}
+
+.grocery-atlas-section h3 {
+    color: #69528f;
+}
+
+.grocery-atlas-section p {
+    margin: 0;
+    font-size: 14px;
+}
+
+.grocery-atlas-section small {
+    color: #776b84;
+    font-size: 12px;
+}
+
+.atlas-ask-button {
+    background: #8065a7;
+    color: white;
+}
+
+.atlas-suggestion-preview {
+    display: grid;
+    gap: 6px;
+}
+
+.atlas-suggestion-preview:not(:empty) {
+    background: white;
+    padding: 14px;
+    border-radius: 10px;
+}
+
+.atlas-suggestion-preview strong {
+    color: #69528f;
+    font-size: 13px;
+}
+
+.atlas-suggestion-preview p {
+    margin-bottom: 8px;
+}
+
+.atlas-approve-button {
+    background: #e5f0e6;
+    color: #42684b;
+}
+
+.atlas-approve-button[hidden] {
+    display: none;
+}

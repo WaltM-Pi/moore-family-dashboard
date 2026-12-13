@@ -54,10 +54,6 @@ def remove_meal_contributions(conn, meal_id):
     init_smart_grocery(conn)
     init_purchase_history(conn)
 
-    conn.execute("""
-        DELETE FROM grocery_purchase_history
-        WHERE meal_id = ?
-    """, (meal_id,))
 
     rows = conn.execute("""
         SELECT c.id, c.grocery_id
@@ -88,71 +84,57 @@ def remove_meal_contributions(conn, meal_id):
 def reconcile_meal_contributions(conn, meal_id):
 
     from ingredients import load_database_catalog
+    from grocery_requirements import (
+        calculate_requirements,
+        base_key
+    )
 
     load_database_catalog()
     init_smart_grocery(conn)
 
-    ingredients = conn.execute("""
-        SELECT id, name, quantity
-        FROM meal_ingredients
-        WHERE meal_id = ?
-        ORDER BY id
-    """, (meal_id,)).fetchall()
+    requirements = calculate_requirements(
+        conn, meal_id
+    )
 
-    occurrences = Counter()
-    current = {}
+    current = {
+        item["ingredient_key"]: item
+        for item in requirements
+    }
 
-    for ingredient in ingredients:
-
-        canonical = normalize_name(
-            ingredient["name"]
-        )
-
-        signature = (
-            canonical + "|" +
-            ingredient["quantity"].strip().casefold()
-        )
-
-        occurrences[signature] += 1
-
-        key = (
-            signature + "|" +
-            str(occurrences[signature])
-        )
-
-        current[key] = ingredient["id"]
-
-    previous = conn.execute("""
+    pending = conn.execute("""
         SELECT c.*, l.completed
         FROM grocery_contributions c
         LEFT JOIN list_items l
             ON l.id = c.grocery_id
         WHERE c.meal_id = ?
+        AND (
+            l.completed = 0
+            OR l.id IS NULL
+        )
     """, (meal_id,)).fetchall()
 
-    existing_keys = set()
+    selected = set()
     affected = set()
-    purchased_keys = set()
+    replacements = Counter()
 
-    for row in previous:
+    for row in pending:
 
-        key = row["ingredient_key"]
-
-        if row["completed"] == 1:
-
-            purchased_keys.add(key)
-            existing_keys.add(key)
-            continue
+        key = base_key(row["ingredient_key"])
 
         if (
             key in current
-            and row["grocery_id"] is not None
+            and row["completed"] == 0
         ):
-            existing_keys.add(key)
+            selected.add(current[key]["id"])
             continue
 
-        if row["grocery_id"] is not None:
-            affected.add(row["grocery_id"])
+        affected.add(row["grocery_id"])
+
+        if row["completed"] == 0:
+            name = canonical_shopping_name(
+                row["canonical_name"]
+            )
+            replacements[name] += 1
 
         conn.execute("""
             DELETE FROM grocery_contributions
@@ -161,17 +143,26 @@ def reconcile_meal_contributions(conn, meal_id):
 
     refresh_affected_groceries(conn, affected)
 
-    selected = [
-        ingredient_id
-        for key, ingredient_id in current.items()
-        if key not in existing_keys
-        and key not in purchased_keys
-    ]
+    for item in requirements:
+
+        if item["id"] in selected:
+            continue
+
+        name = item["canonical_name"]
+
+        if replacements[name] > 0:
+
+            selected.add(item["id"])
+            replacements[name] -= 1
+
+        elif (item["purchased"] or 0) > 0:
+
+            selected.add(item["id"])
 
     if selected:
 
         transfer_smart_ingredients(
-            conn, meal_id, selected
+            conn, meal_id, list(selected)
         )
 
 

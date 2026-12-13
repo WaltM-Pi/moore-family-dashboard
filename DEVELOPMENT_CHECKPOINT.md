@@ -56,3 +56,38 @@ Purchase ledger foundation installed and tested.
 Quantity-aware reconciliation is not finished.
 Do not restart Flask until integration is ready.
 Never commit API keys or private family databases.
+
+## Checkpoint 2 - Assignment 32 complete
+
+Implemented since previous checkpoint:
+- Purchased quantity reconciliation
+- Purchase-aware ingredient transfers
+- Automatic recipe reconciliation
+- Editable grocery quantities and units
+- Touchscreen grocery editor
+- Manual category selection
+- Atlas AI ingredient recognition and caching
+- To-do list cleanup controls
+- Birthday age calculations
+- Anniversary milestones
+- Persistent holiday visibility settings
+
+Target display: 10-inch monitor.
+
+## Resume point
+Assignment 33 - Display optimization.
+
+## Remaining before release
+- Optimize layout for actual screen resolution
+- Final regression and fresh-install testing
+- Verify grocery purchase edge cases
+- Complete live AI verification
+- Back up and remove test data
+- Automatic Flask startup
+- Fullscreen Chromium kiosk
+- Reboot and recovery testing
+- GitHub documentation
+- Version 1.0 release
+
+Do not delete production data without approval.
+Never commit API credentials or family databases.
