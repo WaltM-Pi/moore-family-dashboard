@@ -423,3 +423,70 @@ body.family-mobile {
 #mobile-shopping-empty[hidden] {
     display: none;
 }
+
+/* ========================================
+   LIVE GROCERY SYNCHRONIZATION
+   ======================================== */
+
+.grocery-sync-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 1100px;
+    margin: 0 auto 14px;
+    padding: 12px 16px;
+    background: var(--calendar-day);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+}
+
+.grocery-sync-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #94a3b8;
+    flex-shrink: 0;
+}
+
+.grocery-sync-label {
+    display: block;
+    font-size: 14px;
+}
+
+.grocery-sync-detail {
+    display: block;
+    font-size: 11px;
+    margin-top: 3px;
+    opacity: 0.75;
+}
+
+.grocery-sync-status[data-state="synced"]
+.grocery-sync-dot {
+    background: #58966a;
+}
+
+.grocery-sync-status[data-state="syncing"]
+.grocery-sync-dot {
+    background: #3b82f6;
+}
+
+.grocery-sync-status[data-state="paused"]
+.grocery-sync-dot {
+    background: #94a3b8;
+}
+
+.grocery-sync-status[data-state="interrupted"]
+.grocery-sync-dot {
+    background: #d97706;
+}
+
+.grocery-sync-status[data-state="offline"]
+.grocery-sync-dot {
+    background: #dc2626;
+}
+
+.family-mobile .grocery-sync-status {
+    padding: 10px 12px;
+    margin-bottom: 10px;
+}

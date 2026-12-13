@@ -23,6 +23,13 @@ async function loadList(listType) {
 
         renderList(listType, items);
 
+        if (
+            listType === "grocery" &&
+            typeof window.recordGrocerySnapshot === "function"
+        ) {
+            window.recordGrocerySnapshot(items);
+        }
+
         if (typeof updateListPreview === "function") {
             updateListPreview(listType, items);
         }
@@ -30,6 +37,14 @@ async function loadList(listType) {
     } catch (error) {
 
         console.error(error);
+
+        if (
+            listType === "grocery" &&
+            typeof window.reportGroceryLoadFailure === "function" &&
+            window.reportGroceryLoadFailure()
+        ) {
+            return;
+        }
 
         document.getElementById(`${listType}-items`).textContent =
             "Unable to load items. Please refresh.";
