@@ -1,0 +1,272 @@
+/* ========================================
+   MOORE FAMILY HUB - MOBILE INTERFACE
+   ======================================== */
+
+.family-mobile-nav {
+    display: none;
+}
+
+body.family-mobile {
+    padding: 12px;
+    padding-bottom: calc(
+        90px + env(safe-area-inset-bottom, 0px)
+    );
+}
+
+.family-mobile .header {
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.family-mobile .branding h1 {
+    font-size: 21px;
+}
+
+.family-mobile .dashboard {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+}
+
+.family-mobile .main-column,
+.family-mobile .sidebar {
+    width: 100%;
+    min-width: 0;
+}
+
+.family-mobile .family-mobile-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+    padding: 8px 6px;
+    padding-bottom: calc(
+        8px + env(safe-area-inset-bottom, 0px)
+    );
+    background: var(--background, #0f172a);
+    border-top: 1px solid #94a3b8;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.12);
+}
+
+.family-mobile-nav button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    min-height: 58px;
+    padding: 6px 2px;
+    border: none;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text, #f8fafc);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.family-mobile-nav button.active {
+    background: #166534;
+    color: #ffffff;
+}
+
+.family-mobile-nav svg {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+}
+
+/* MOBILE SHOPPING AND TASK PANELS */
+
+.family-mobile .grocery-panel,
+.family-mobile .todo-panel {
+    padding: 12px;
+    padding-bottom: calc(
+        24px + env(safe-area-inset-bottom, 0px)
+    );
+}
+
+.family-mobile .widget-panel > .card {
+    width: 100%;
+    padding: 12px;
+}
+
+.family-mobile .widget-panel .list-items {
+    max-height: none;
+    overflow: visible;
+}
+
+.family-mobile .widget-panel .list-item {
+    min-height: 66px;
+    gap: 10px;
+    padding: 10px;
+}
+
+.family-mobile .widget-panel .list-item-title {
+    font-size: 17px;
+    line-height: 1.4;
+}
+
+.family-mobile .widget-panel
+.list-item input[type="checkbox"] {
+    width: 30px;
+    height: 30px;
+}
+
+.family-mobile .widget-panel .list-delete,
+.family-mobile .widget-panel .grocery-edit-button {
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+}
+
+.family-mobile .panel-header {
+    position: sticky;
+    top: -12px;
+    z-index: 5;
+    padding: 12px 0;
+    background: var(--background, #0f172a);
+}
+
+.family-mobile .panel-close {
+    min-height: 44px;
+    padding: 8px 14px;
+}
+
+.family-mobile .calendar-navigation {
+    gap: 4px;
+}
+
+.family-mobile .calendar-navigation #month-year {
+    font-size: 16px;
+    min-width: 0;
+}
+
+.family-mobile .calendar-day {
+    min-width: 0;
+    padding: 4px;
+}
+
+/* Respect hidden navigation elements */
+
+.family-mobile-nav[hidden] {
+    display: none !important;
+}
+
+/* ========================================
+   COMPACT MOBILE CALENDAR
+   ======================================== */
+
+.mobile-event-indicators,
+#mobile-day-agenda {
+    display: none;
+}
+
+.family-mobile .calendar-weekdays,
+.family-mobile #calendar-days {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.family-mobile .calendar-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    height: 52px;
+    padding: 4px 2px;
+    overflow: hidden;
+    gap: 5px;
+}
+
+.family-mobile .calendar-day .day-number {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1;
+}
+
+.family-mobile #calendar-days .calendar-event {
+    display: none;
+}
+
+.family-mobile .mobile-event-indicators {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    min-height: 8px;
+}
+
+.family-mobile .mobile-event-dot {
+    display: block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1px solid currentColor;
+    flex-shrink: 0;
+}
+
+.family-mobile .mobile-event-more {
+    font-size: 10px;
+    line-height: 1;
+}
+
+.family-mobile .calendar-day.mobile-selected-day {
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+    background: var(--lavender-light);
+}
+
+.family-mobile #mobile-day-agenda {
+    display: block;
+    border-top: 1px solid var(--border);
+    margin-top: 18px;
+    padding-top: 14px;
+}
+
+#mobile-day-agenda h3 {
+    color: var(--heading);
+    font-size: 18px;
+    margin: 0 0 12px;
+}
+
+#mobile-day-agenda .agenda-row {
+    min-height: 60px;
+    cursor: pointer;
+}
+
+#mobile-day-agenda .agenda-event-info h3 {
+    font-size: 15px;
+    margin: 0 0 5px;
+}
+
+.mobile-add-event {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 14px;
+    border: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.family-mobile .calendar-navigation button {
+    padding: 8px;
+}
+
+.family-mobile .calendar-navigation {
+    grid-template-columns:
+        44px minmax(0, 1fr) 44px auto 44px;
+    gap: 4px;
+}
+

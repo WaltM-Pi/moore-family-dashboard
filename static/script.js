@@ -204,6 +204,7 @@ function generateCalendar() {
         const dateString = formatDate(date);
 
         dayElement.classList.add("calendar-day");
+        dayElement.dataset.date = dateString;
 
         const dayNumber = document.createElement("div");
 
@@ -245,11 +246,80 @@ function generateCalendar() {
             dayElement.appendChild(eventElement);
         });
 
-        dayElement.addEventListener("click", function() {
-            openEventModal(year, month, day);
+        const indicators = document.createElement("div");
+
+        indicators.className = "mobile-event-indicators";
+
+        dayEvents.slice(0, 3).forEach(event => {
+
+            const dot = document.createElement("span");
+
+            dot.className =
+                "mobile-event-dot " +
+                event.category.toLowerCase();
+
+            indicators.appendChild(dot);
+        });
+
+        if (dayEvents.length > 3) {
+
+            const more = document.createElement("span");
+
+            more.className = "mobile-event-more";
+            more.textContent = "+";
+
+            indicators.appendChild(more);
+        }
+
+        dayElement.appendChild(indicators);
+
+        if (
+            typeof isMobileCalendar === "function" &&
+            isMobileCalendar()
+        ) {
+            dayElement.tabIndex = 0;
+            dayElement.setAttribute("role", "button");
+
+            dayElement.setAttribute(
+                "aria-label",
+                date.toLocaleDateString() +
+                ", " + dayEvents.length + " events"
+            );
+        }
+
+        function activateDay() {
+
+            if (
+                typeof isMobileCalendar === "function" &&
+                isMobileCalendar()
+            ) {
+
+                selectMobileCalendarDate(dateString);
+
+            } else {
+
+                openEventModal(year, month, day);
+            }
+        }
+
+        dayElement.addEventListener("click", activateDay);
+
+        dayElement.addEventListener("keydown", event => {
+
+            if (
+                event.target === dayElement &&
+                (event.key === "Enter" || event.key === " ")
+            ) {
+                event.preventDefault();
+                activateDay();
+            }
         });
 
         calendarDays.appendChild(dayElement);
+    }
+
+    if (typeof updateMobileCalendarSelection === "function") {
+        updateMobileCalendarSelection(year, month);
     }
 }
 
