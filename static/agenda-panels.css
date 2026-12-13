@@ -1,0 +1,165 @@
+.calendar-agenda-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-column: 1 / -1;
+    gap: 10px;
+    min-width: 0;
+}
+
+.calendar-agenda-strip .agenda-preview-card {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+}
+
+.agenda-preview-card.agenda-preview-card {
+    background: #e0e8f5;
+    color: #49628a;
+}
+
+.agenda-preview-card.upcoming-preview-card {
+    background: #eee5f7;
+    color: #69528f;
+}
+
+.agenda-preview-button {
+    display: grid;
+    gap: 5px;
+    width: 100%;
+    min-height: 90px;
+    padding: 12px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.agenda-preview-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+}
+
+.agenda-preview-heading h2 {
+    margin: 0;
+    font-size: 15px;
+    color: inherit;
+}
+
+.agenda-preview-heading span {
+    font-size: 22px;
+}
+
+.agenda-preview-count {
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.agenda-preview-items {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+}
+
+.agenda-preview-items p {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 12px;
+}
+
+dialog.agenda-expanded-panel {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(900px, 96vw);
+    height: 94vh;
+    max-width: 96vw;
+    max-height: 94vh;
+    padding: 18px;
+    border: 0;
+    border-radius: 20px;
+    background: #f8f5fb;
+    color: #514365;
+    overflow: hidden;
+}
+
+dialog.agenda-expanded-panel[open] {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.agenda-expanded-panel::backdrop {
+    background: #30244088;
+}
+
+.agenda-expanded-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.agenda-expanded-header h2 {
+    margin: 0;
+    color: #69528f;
+}
+
+.agenda-expanded-header button {
+    min-height: 44px;
+    min-width: 80px;
+    border: 0;
+    border-radius: 12px;
+    background: #8065a7;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.agenda-panel-description {
+    margin: 0;
+    color: #776b84;
+}
+
+.agenda-expanded-events {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+}
+
+.agenda-expanded-events .agenda-row {
+    min-height: 54px;
+    cursor: pointer;
+}
+
+@media (max-width: 1100px) and (max-height: 700px) {
+
+    .calendar-agenda-strip {
+        gap: 6px;
+    }
+
+    .agenda-preview-button {
+        min-height: 78px;
+        padding: 8px;
+        gap: 3px;
+    }
+
+    .agenda-preview-heading h2 {
+        font-size: 13px;
+    }
+
+    .agenda-preview-count,
+    .agenda-preview-items p {
+        font-size: 11px;
+    }
+}

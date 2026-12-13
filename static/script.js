@@ -381,17 +381,21 @@ function renderUpcomingEvents() {
 
     const today = formatDate(new Date());
 
+    const future = new Date();
+    future.setDate(future.getDate() + 366);
+    const limit = formatDate(future);
+
     const container = document.getElementById("upcoming-events");
 
     container.innerHTML = "";
 
     const upcoming = events
-        .filter(event => event.date > today)
+        .filter(event => event.date > today && event.date <= limit)
         .sort((a, b) => {
             return `${a.date} ${a.time || ""}`
                 .localeCompare(`${b.date} ${b.time || ""}`);
         })
-        .slice(0, 5);
+        ;
 
     if (upcoming.length === 0) {
 

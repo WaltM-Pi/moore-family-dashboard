@@ -17,7 +17,15 @@
         "aria-label", "Calendar Settings"
     );
 
-    todayButton.after(button);
+    const toolbar = document.querySelector(
+        ".calendar-navigation"
+    );
+
+    if (toolbar) {
+        toolbar.append(todayButton, button);
+    } else {
+        todayButton.after(button);
+    }
 
     const dialog = document.createElement("dialog");
 
