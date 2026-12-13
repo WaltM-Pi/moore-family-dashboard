@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.env
+
+# Private database and backup files
+*.db
+*.db-*
+*.bak

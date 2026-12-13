@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Moore Family Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- ========================================
+         DASHBOARD HEADER
+         ======================================== -->
+
+    <header class="header">
+
+        <div class="branding">
+            <h1>Moore Family Dashboard</h1>
+            <p class="subtitle">Our family, organized.</p>
+        </div>
+
+        <div class="header-clock">
+            <p id="time"></p>
+            <p id="date"></p>
+        </div>
+
+    </header>
+
+
+    <!-- ========================================
+         MAIN DASHBOARD
+         ======================================== -->
+
+    <main class="dashboard">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <!-- WEATHER WIDGET -->
+
+            <div class="card weather">
+
+                <h2>Weather</h2>
+                <p class="location">Columbia, SC</p>
+
+                <p id="temperature">
+                    {{ weather.temperature_2m }}°F
+                </p>
+
+                <p class="feels-like">
+                    Feels like {{ weather.apparent_temperature }}°F
+                </p>
+
+                <div class="weather-details">
+
+                    <div class="weather-stat">
+                        <h3>{{ weather.relative_humidity_2m }}%</h3>
+                        <p>Humidity</p>
+                    </div>
+
+                    <div class="weather-stat">
+                        <h3>{{ weather.wind_speed_10m }} mph</h3>
+                        <p>Wind</p>
+                    </div>
+
+                    <div class="weather-stat">
+                        <h3>{{ weather.pressure_msl }} hPa</h3>
+                        <p>Pressure</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- TO-DO LIST WIDGET -->
+
+            <div class="card todo">
+
+                <h2>To-do List</h2>
+                <p>No tasks added yet.</p>
+
+            </div>
+
+        </aside>
+
+
+        <!-- ========================================
+             FAMILY CALENDAR
+             ======================================== -->
+
+        <section class="card calendar">
+
+            <h2>Family Calendar</h2>
+
+            <!-- MONTH NAVIGATION -->
+
+            <div class="calendar-navigation">
+
+                <button id="prev-month">❮</button>
+
+                <h3 id="month-year"></h3>
+
+                <button id="next-month">❯</button>
+
+            </div>
+
+            <button id="today-button">Today</button>
+
+
+            <!-- WEEKDAY HEADINGS -->
+
+            <div class="calendar-weekdays">
+
+                <div>Sun</div>
+                <div>Mon</div>
+                <div>Tue</div>
+                <div>Wed</div>
+                <div>Thu</div>
+                <div>Fri</div>
+                <div>Sat</div>
+
+            </div>
+
+
+            <!-- GENERATED CALENDAR DATES -->
+
+            <div id="calendar-days"></div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ========================================
+         EVENT CREATION MODAL
+         ======================================== -->
+
+    <dialog id="event-modal">
+
+        <h2>Add Family Event</h2>
+
+        <p id="selected-date"></p>
+
+        <form id="event-form">
+
+            <!-- EVENT NAME -->
+
+            <label for="event-title">Event Name</label>
+
+            <input
+                type="text"
+                id="event-title"
+                placeholder="Enter event name"
+                required
+            >
+
+
+            <!-- EVENT TIME -->
+
+            <label for="event-time">Event Time</label>
+
+            <input
+                type="time"
+                id="event-time"
+            >
+
+
+            <!-- EVENT CATEGORY -->
+
+            <label for="event-category">Category</label>
+
+            <select id="event-category">
+
+                <option value="Family">Family</option>
+                <option value="Work">Work</option>
+                <option value="Appointment">Appointment</option>
+                <option value="Other">Other</option>
+
+            </select>
+
+
+            <!-- MODAL BUTTONS -->
+
+            <div class="modal-buttons">
+
+                <button type="button" id="cancel-event">
+                    Cancel
+                </button>
+
+                <button type="submit" id="save-event">
+                    Save Event
+                </button>
+
+            </div>
+
+        </form>
+
+    </dialog>
+
+
+    <!-- ========================================
+         JAVASCRIPT CONNECTION
+         ======================================== -->
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+</body>
+</html>

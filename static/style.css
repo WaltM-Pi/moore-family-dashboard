@@ -1,0 +1,346 @@
+body {
+    background-color: #0f172a;
+    color: #f8fafc;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 15px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 36px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #94a3b8;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr);
+    gap: 15px;
+    margin-top: 15px;
+    align-items: stretch;
+}
+
+.card {
+    background-color: #1e293b;
+    padding: 25px;
+    border-radius: 15px;
+}
+
+.card h2 {
+    color: #60a5fa;
+}
+
+.clock {
+    grid-column: 1 / -1;
+}
+#time {
+    font-size: 72px;
+    font-weight: bold;
+    text-align: center;
+    margin: 10px 0;
+}
+
+#date {
+    font-size: 22px;
+    color: #94a3b8;
+    text-align: center;
+}
+#temperature {
+    font-size: 48px;
+    font-weight: bold;
+    text-align: center;
+}
+.location {
+    text-align: center;
+    color: #94a3b8;
+}
+
+.feels-like {
+    text-align: center;
+    color: #94a3b8;
+}
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.branding h1 {
+    font-size: 28px;
+    margin: 0;
+    text-align: left;
+}
+
+.branding .subtitle {
+    text-align: left;
+    margin: 5px 0;
+}
+
+.header-clock #time {
+    font-size: 36px;
+    margin: 0;
+    text-align: right;
+}
+
+.header-clock #date {
+    font-size: 16px;
+    margin: 5px 0;
+    text-align: right;
+}
+.weather-details {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 25px;
+}
+
+.weather-stat {
+    background-color: #0f172a;
+    border-radius: 10px;
+    padding: 10px;
+    text-align: center;
+}
+
+.weather-stat h3 {
+    font-size: 18px;
+    margin: 5px 0;
+}
+
+.weather-stat p {
+    color: #94a3b8;
+    font-size: 14px;
+}
+
+#temperature {
+    margin: 10px 0;
+}
+.calendar-weekdays, #calendar-days {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 5px;
+    text-align: center;
+}
+.sidebar {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+}
+
+.calendar {
+    grid-column: 1;
+    grid-row: 1;
+    min-width: 0;
+}
+
+.card {
+    padding: 15px;
+}
+
+.weather-details {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+}
+
+.weather-stat {
+    padding: 5px;
+}
+
+.weather-stat h3 {
+    font-size: 14px;
+}
+#month-year {
+    text-align: center;
+    font-size: 24px;
+}
+
+.calendar-weekdays {
+    color: #94a3b8;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.calendar-day {
+    background-color: #334155;
+    min-height: 80px;
+    border-radius: 8px;
+    padding: 8px;
+    text-align: left;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: background-color 0.2s;
+}
+
+.calendar-day:hover {
+    background-color: #475569;
+}
+/* ========================================
+   CALENDAR NAVIGATION AND TODAY
+   ======================================== */
+
+.calendar-day.today {
+    background-color: #1e40af;
+    border: 2px solid #60a5fa;
+    font-weight: bold;
+}
+
+.calendar-navigation {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.calendar-navigation button,
+#today-button {
+    background-color: #334155;
+    color: #f8fafc;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.calendar-navigation button:hover,
+#today-button:hover {
+    background-color: #475569;
+}
+
+#today-button {
+    display: block;
+    margin: 0 auto 15px;
+}
+/* ========================================
+   EVENT CREATION MODAL
+   ======================================== */
+
+#event-modal {
+    background-color: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 15px;
+    padding: 25px;
+    width: 400px;
+    max-width: calc(100vw - 80px);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+
+#event-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+#event-modal h2 {
+    color: #60a5fa;
+    margin-top: 0;
+}
+
+#selected-date {
+    color: #94a3b8;
+    margin-bottom: 25px;
+}
+
+#event-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#event-form label {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+#event-form input,
+#event-form select {
+    background-color: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 16px;
+    color-scheme: dark;
+    box-sizing: border-box;
+    width: 100%;
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+}
+
+.modal-buttons button {
+    flex: 1;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    color: #ffffff;
+    cursor: pointer;
+}
+
+#cancel-event {
+    background-color: #475569;
+}
+
+#save-event {
+    background-color: #2563eb;
+}
+
+#cancel-event:hover {
+    background-color: #64748b;
+}
+
+#save-event:hover {
+    background-color: #1d4ed8;
+}
+/* ========================================
+   CALENDAR EVENTS
+   ======================================== */
+
+.day-number {
+    font-size: 15px;
+    margin-bottom: 6px;
+}
+
+.calendar-event {
+    display: block;
+    width: 100%;
+    border: none;
+    color: #ffffff;
+    border-radius: 5px;
+    padding: 5px 7px;
+    margin-top: 4px;
+    font-size: 12px;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.calendar-event.family {
+    background-color: #166534;
+}
+
+.calendar-event.work {
+    background-color: #7e22ce;
+}
+
+.calendar-event.appointment {
+    background-color: #1d4ed8;
+}
+
+.calendar-event.other {
+    background-color: #475569;
+}
+
+.calendar-event:hover {
+    filter: brightness(1.2);
+}
