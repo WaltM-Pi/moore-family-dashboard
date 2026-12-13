@@ -4,6 +4,11 @@
 
 from datetime import date
 from fractions import Fraction
+from meal_replacement import (
+    meal_fingerprint,
+    validate_replacement_token,
+    StaleMealError
+)
 
 from recipe_scaling import (
     scale_recipe,
@@ -13,9 +18,11 @@ from recipe_scaling import (
 
 class MealConflictError(Exception):
 
-    def __init__(self, meal):
+    def __init__(self, meal, token=None):
 
         self.meal = dict(meal)
+
+        self.token = token
 
         super().__init__(
             "A meal is already scheduled for this date"
@@ -82,7 +89,8 @@ def schedule_recipe(
     meal_date,
     servings,
     reconcile,
-    generate_groceries=False
+    generate_groceries=False,
+    replacement_token=None
 ):
 
     validate_meal_date(meal_date)
@@ -92,6 +100,10 @@ def schedule_recipe(
     if type(generate_groceries) is not bool:
         raise ValueError("Invalid grocery generation option")
 
+    replacement_token = validate_replacement_token(
+        replacement_token
+    )
+
     scaled = scale_recipe(recipe, servings)
 
     existing = conn.execute("""
@@ -100,9 +112,35 @@ def schedule_recipe(
         WHERE meal_date = ?
     """, (meal_date,)).fetchone()
 
-    if existing is not None:
+    replacing = existing is not None
 
-        raise MealConflictError(existing)
+    if replacing:
+
+        current_token = meal_fingerprint(
+            conn,
+            existing
+        )
+
+        if replacement_token is None:
+
+            raise MealConflictError(
+                existing,
+                current_token
+            )
+
+        if replacement_token != current_token:
+
+            raise StaleMealError(
+                "The existing meal has changed. "
+                "Review it before replacing."
+            )
+
+    elif replacement_token is not None:
+
+        raise StaleMealError(
+            "The existing meal no longer exists. "
+            "Review the meal planner before continuing."
+        )
 
     ingredients = [
         (
@@ -112,18 +150,32 @@ def schedule_recipe(
         for ingredient in scaled["ingredients"]
     ]
 
-    cursor = conn.execute("""
-        INSERT INTO meals (
-            meal_date,
-            title
-        )
-        VALUES (?, ?)
-    """, (
-        meal_date,
-        scaled["title"]
-    ))
+    if replacing:
 
-    meal_id = cursor.lastrowid
+        meal_id = existing["id"]
+
+        conn.execute("""
+            UPDATE meals
+            SET title = ?
+            WHERE id = ?
+        """, (scaled["title"], meal_id))
+
+        conn.execute("""
+            DELETE FROM meal_ingredients
+            WHERE meal_id = ?
+        """, (meal_id,))
+
+    else:
+
+        cursor = conn.execute("""
+            INSERT INTO meals (meal_date, title)
+            VALUES (?, ?)
+        """, (
+            meal_date,
+            scaled["title"]
+        ))
+
+        meal_id = cursor.lastrowid
 
     conn.executemany("""
         INSERT INTO meal_ingredients (
@@ -169,6 +221,7 @@ def schedule_recipe(
     return {
         "id": meal_id,
         "recipe_id": recipe["id"],
+        "replaced": replacing,
         "title": scaled["title"],
         "meal_date": meal_date,
         "servings": servings,
@@ -182,5 +235,9 @@ def schedule_recipe(
             }
             for name, quantity in ingredients
         ],
-        "message": "Recipe scheduled successfully"
+        "message": (
+            "Meal replaced successfully"
+            if replacing
+            else "Recipe scheduled successfully"
+        )
     }

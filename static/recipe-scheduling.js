@@ -213,34 +213,119 @@
                 status.textContent =
                     "Scheduling your meal...";
 
-                const response = await fetch(
-                    `/api/recipes/${recipe.id}/schedule`,
-                    {
-                        method: "POST",
+                async function sendSchedule(
+                    replacementToken = null
+                ) {
 
-                        headers: {
-                            "Content-Type": "application/json"
-                        },
+                    const payload = {
+                        meal_date: mealDate,
+                        servings,
+                        generate_groceries: generate
+                    };
 
-                        body: JSON.stringify({
-                            meal_date: mealDate,
-                            servings,
-                            generate_groceries: generate
-                        })
+                    if (replacementToken !== null) {
+
+                        Object.assign(payload, {
+                            replacement_token: replacementToken
+                        });
                     }
-                );
 
-                const result = await response.json();
+                    const response = await fetch(
+                        `/api/recipes/${recipe.id}/schedule`,
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify(payload)
+                        }
+                    );
+
+                    const result = await response.json();
+
+                    return {response, result};
+                }
+
+                let {response, result} =
+                    await sendSchedule();
 
                 if (
                     response.status === 409 &&
                     result.code === "meal_conflict"
                 ) {
 
+                    const existing = result.existing_meal;
+                    const token = result.replacement_token;
+
+                    if (
+                        !existing ||
+                        typeof token !== "string" ||
+                        !/^[a-f0-9]{64}$/.test(token)
+                    ) {
+
+                        throw new Error(
+                            "Replacement confirmation unavailable"
+                        );
+                    }
+
+                    const groceryMessage = generate
+                        ? " New required groceries will be added."
+                        : " Existing requirements will be reconciled, "
+                            + "but unrelated new ingredients "
+                            + "will not be added automatically.";
+
+                    const replaceConfirmed = await familyConfirm(
+                        `Replace "${existing.title}" with `
+                        + `"${recipe.title}" on ${mealDate} `
+                        + `for ${servings} servings? `
+                        + "Existing purchase history will be preserved. "
+                        + "Compatible purchases will be credited "
+                        + "and obsolete grocery requirements removed."
+                        + groceryMessage,
+                        {
+                            title: "Replace Scheduled Dinner?",
+                            confirmText: "Replace Dinner"
+                        }
+                    );
+
+                    if (!replaceConfirmed) {
+
+                        status.textContent =
+                            "Replacement canceled. "
+                            + "Original dinner retained.";
+
+                        return;
+                    }
+
+                    if (
+                        !section.isConnected ||
+                        !section.closest("dialog")?.open
+                    ) {
+                        return;
+                    }
+
                     status.textContent =
-                        `Dinner is already scheduled: `
-                        + `${result.existing_meal.title}. `
-                        + `Choose another date.`;
+                        "Replacing dinner and reconciling groceries...";
+
+                    ({response, result} =
+                        await sendSchedule(token));
+                }
+
+                if (
+                    response.status === 409 &&
+                    (
+                        result.code === "stale_meal" ||
+                        result.code === "meal_conflict"
+                    )
+                ) {
+
+                    status.textContent =
+                        "The scheduled meal has changed. "
+                        + "Review the meal planner before retrying.";
+
+                    if (typeof loadMeals === "function") {
+                        await loadMeals();
+                    }
 
                     return;
                 }
@@ -253,8 +338,9 @@
                     );
                 }
 
-                status.textContent =
-                    `Successfully scheduled for ${mealDate}!`;
+                status.textContent = result.replaced
+                    ? `Successfully replaced dinner for ${mealDate}!`
+                    : `Successfully scheduled for ${mealDate}!`;
 
                 if (result.groceries_generated) {
 

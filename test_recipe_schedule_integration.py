@@ -615,5 +615,556 @@ class RecipeScheduleIntegrationTests(unittest.TestCase):
         self.assertEqual(before, after)
 
 
+
+    def replacement_request(
+        self,
+        token=None,
+        servings=8,
+        generate=True
+    ):
+
+        return self.client.post(
+            self.endpoint + "/schedule",
+            json={
+                "meal_date": "2030-01-01",
+                "servings": servings,
+                "generate_groceries": generate,
+                "replacement_token": token
+            }
+        )
+
+    def prepare_replacement(self):
+
+        first = self.replacement_request(servings=4)
+
+        self.assertEqual(first.status_code, 201)
+
+        conflict = self.replacement_request()
+
+        self.assertEqual(conflict.status_code, 409)
+
+        return (
+            first.get_json()["id"],
+            conflict.get_json()["replacement_token"]
+        )
+
+    def test_replacement_requires_confirmation(self):
+
+        self.replacement_request(servings=4)
+
+        response = self.replacement_request()
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(self.count("meals"), 1)
+
+    def test_replacement_token_returned(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        self.assertEqual(len(token), 64)
+
+    def test_replacement_preserves_meal_id(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        response = self.replacement_request(token)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertTrue(response.get_json()["replaced"])
+
+        self.assertEqual(
+            response.get_json()["id"], meal_id
+        )
+
+        self.assertEqual(self.count("meals"), 1)
+
+    def test_replacement_updates_quantities(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        response = self.replacement_request(token)
+
+        self.assertEqual(response.status_code, 200)
+
+        with closing(self.connect()) as conn:
+
+            turkey = conn.execute("""
+                SELECT quantity
+                FROM meal_ingredients
+                WHERE meal_id = ?
+                AND name = 'Ground turkey'
+            """, (meal_id,)).fetchone()
+
+        self.assertEqual(turkey["quantity"], "2 lb")
+
+    def test_replacement_invalid_token(self):
+
+        self.prepare_replacement()
+
+        response = self.replacement_request("invalid")
+
+        self.assertEqual(response.status_code, 400)
+
+    def test_replacement_stale_title(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        with closing(self.connect()) as conn:
+
+            with conn:
+
+                conn.execute("""
+                    UPDATE meals
+                    SET title = 'Changed by another device'
+                    WHERE id = ?
+                """, (meal_id,))
+
+        response = self.replacement_request(token)
+
+        self.assertEqual(response.status_code, 409)
+
+        self.assertEqual(
+            response.get_json()["code"], "stale_meal"
+        )
+
+    def test_replacement_stale_ingredients(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        with closing(self.connect()) as conn:
+
+            with conn:
+
+                conn.execute("""
+                    UPDATE meal_ingredients
+                    SET quantity = '5 lb'
+                    WHERE meal_id = ?
+                    AND name = 'Ground turkey'
+                """, (meal_id,))
+
+        response = self.replacement_request(token)
+
+        self.assertEqual(response.status_code, 409)
+
+        self.assertEqual(
+            response.get_json()["code"], "stale_meal"
+        )
+
+    def test_replacement_replayed_token_rejected(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        first = self.replacement_request(token)
+
+        self.assertEqual(first.status_code, 200)
+
+        replay = self.replacement_request(token)
+
+        self.assertEqual(replay.status_code, 409)
+
+    def test_replacement_pending_quantities_reconciled(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        response = self.replacement_request(token)
+
+        self.assertEqual(response.status_code, 200)
+
+        with closing(self.connect()) as conn:
+
+            turkey = conn.execute("""
+                SELECT SUM(amount) AS total
+                FROM grocery_contributions
+                WHERE meal_id = ?
+                AND canonical_name = 'ground turkey'
+            """, (meal_id,)).fetchone()
+
+        self.assertAlmostEqual(turkey["total"], 32)
+
+        self.assertEqual(
+            self.count("grocery_contributions"), 2
+        )
+
+    def test_replacement_preserves_purchase_credit(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        with closing(self.connect()) as conn:
+
+            with conn:
+
+                conn.execute("""
+                    UPDATE list_items
+                    SET completed = 1
+                    WHERE id IN (
+                        SELECT grocery_id
+                        FROM grocery_contributions
+                        WHERE meal_id = ?
+                        AND canonical_name = 'ground turkey'
+                    )
+                """, (meal_id,))
+
+        response = self.replacement_request(token)
+
+        self.assertEqual(response.status_code, 200)
+
+        with closing(self.connect()) as conn:
+
+            rows = conn.execute("""
+                SELECT l.completed, SUM(c.amount) AS total
+                FROM grocery_contributions c
+                JOIN list_items l
+                    ON l.id = c.grocery_id
+                WHERE c.meal_id = ?
+                AND c.canonical_name = 'ground turkey'
+                GROUP BY l.completed
+            """, (meal_id,)).fetchall()
+
+        totals = {
+            row["completed"]: row["total"]
+            for row in rows
+        }
+
+        self.assertAlmostEqual(totals[1], 16)
+        self.assertAlmostEqual(totals[0], 16)
+
+    def test_replacement_transaction_rollback(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        with closing(self.connect()) as conn:
+
+            before = [
+                tuple(row)
+                for row in conn.execute("""
+                    SELECT id, name, quantity
+                    FROM meal_ingredients
+                    WHERE meal_id = ?
+                    ORDER BY id
+                """, (meal_id,))
+            ]
+
+        with patch(
+            "grocery_lifecycle.reconcile_meal_contributions",
+            side_effect=RuntimeError("Simulated failure")
+        ):
+
+            with self.assertRaises(RuntimeError):
+
+                self.replacement_request(token)
+
+        with closing(self.connect()) as conn:
+
+            after = [
+                tuple(row)
+                for row in conn.execute("""
+                    SELECT id, name, quantity
+                    FROM meal_ingredients
+                    WHERE meal_id = ?
+                    ORDER BY id
+                """, (meal_id,))
+            ]
+
+        self.assertEqual(before, after)
+
+    def test_replacement_preserves_original_recipe(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        before = self.client.get(
+            self.endpoint
+        ).get_json()
+
+        response = self.replacement_request(token)
+
+        self.assertEqual(response.status_code, 200)
+
+        after = self.client.get(
+            self.endpoint
+        ).get_json()
+
+        self.assertEqual(before, after)
+
+
+
+    def create_replacement_recipe(self):
+
+        response = self.client.post(
+            "/api/recipes",
+            json={
+                "title": "Turkey Chili",
+                "category": "Dinner",
+                "servings": 4,
+                "ingredients": [
+                    {
+                        "name": "Ground turkey",
+                        "quantity": 2,
+                        "unit": "lb"
+                    },
+                    {
+                        "name": "Kidney beans",
+                        "quantity": 2,
+                        "unit": "can"
+                    }
+                ],
+                "steps": ["Cook the chili."]
+            }
+        )
+
+        self.assertEqual(response.status_code, 201)
+
+        return response.get_json()["id"]
+
+    def replace_with_chili(self, token, generate=True):
+
+        recipe_id = self.create_replacement_recipe()
+
+        return self.client.post(
+            f"/api/recipes/{recipe_id}/schedule",
+            json={
+                "meal_date": "2030-01-01",
+                "servings": 4,
+                "generate_groceries": generate,
+                "replacement_token": token
+            }
+        )
+
+    def pending_amount(self, meal_id, name):
+
+        with closing(self.connect()) as conn:
+
+            return conn.execute("""
+                SELECT COALESCE(SUM(c.amount), 0)
+                FROM grocery_contributions c
+                JOIN list_items l
+                    ON l.id = c.grocery_id
+                WHERE c.meal_id = ?
+                AND c.canonical_name = ?
+                AND l.completed = 0
+            """, (meal_id, name)).fetchone()[0]
+
+    def test_replacement_different_recipe(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        response = self.replace_with_chili(token)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()["id"], meal_id)
+        self.assertEqual(
+            response.get_json()["title"], "Turkey Chili"
+        )
+
+        self.assertEqual(
+            self.pending_amount(meal_id, "tortillas"), 0
+        )
+
+        self.assertAlmostEqual(
+            self.pending_amount(meal_id, "ground turkey"),
+            32
+        )
+
+        with closing(self.connect()) as conn:
+
+            names = {
+                row["name"]
+                for row in conn.execute("""
+                    SELECT name FROM meal_ingredients
+                    WHERE meal_id = ?
+                """, (meal_id,))
+            }
+
+        self.assertEqual(
+            names, {"Ground turkey", "Kidney beans"}
+        )
+
+    def test_replacement_preserves_other_meals(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        second = self.schedule_with_groceries(
+            meal_date="2030-01-02",
+            servings=4
+        )
+
+        self.assertEqual(second.status_code, 201)
+
+        second_id = second.get_json()["id"]
+
+        response = self.replace_with_chili(token)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            self.pending_amount(second_id, "tortillas"),
+            8
+        )
+
+        self.assertEqual(
+            self.pending_amount(second_id, "ground turkey"),
+            16
+        )
+
+        self.assertEqual(self.count("meals"), 2)
+
+    def test_replacement_archived_purchase(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        with closing(self.connect()) as conn:
+
+            with conn:
+
+                contribution = conn.execute("""
+                    SELECT *
+                    FROM grocery_contributions
+                    WHERE meal_id = ?
+                    AND canonical_name = 'ground turkey'
+                """, (meal_id,)).fetchone()
+
+                conn.execute("""
+                    INSERT INTO grocery_purchase_ledger (
+                        contribution_id,
+                        grocery_id,
+                        meal_id,
+                        ingredient_key,
+                        canonical_name,
+                        amount,
+                        unit,
+                        original_quantity,
+                        archived
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1)
+                """, (
+                    contribution["id"],
+                    contribution["grocery_id"],
+                    meal_id,
+                    contribution["ingredient_key"],
+                    contribution["canonical_name"],
+                    contribution["amount"],
+                    contribution["unit"],
+                    contribution["original_quantity"]
+                ))
+
+                conn.execute("""
+                    DELETE FROM grocery_contributions
+                    WHERE id = ?
+                """, (contribution["id"],))
+
+                conn.execute("""
+                    DELETE FROM list_items
+                    WHERE id = ?
+                """, (contribution["grocery_id"],))
+
+        response = self.replace_with_chili(token)
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertAlmostEqual(
+            self.pending_amount(meal_id, "ground turkey"),
+            16
+        )
+
+        self.assertEqual(
+            self.count("grocery_purchase_ledger"), 1
+        )
+
+    def test_replacement_without_auto_generation(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        response = self.replace_with_chili(
+            token, generate=False
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertFalse(
+            response.get_json()["groceries_generated"]
+        )
+
+        self.assertAlmostEqual(
+            self.pending_amount(meal_id, "ground turkey"),
+            32
+        )
+
+        self.assertEqual(
+            self.pending_amount(meal_id, "tortillas"), 0
+        )
+
+        with closing(self.connect()) as conn:
+
+            rows = conn.execute("""
+                SELECT canonical_name
+                FROM grocery_contributions
+                WHERE meal_id = ?
+            """, (meal_id,)).fetchall()
+
+        self.assertEqual(
+            {row["canonical_name"] for row in rows},
+            {"ground turkey"}
+        )
+
+    def test_replacement_deleted_meal_rejected(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        with closing(self.connect()) as conn:
+
+            with conn:
+
+                from grocery_lifecycle import (
+                    remove_meal_contributions
+                )
+
+                remove_meal_contributions(conn, meal_id)
+
+                conn.execute("""
+                    DELETE FROM meals WHERE id = ?
+                """, (meal_id,))
+
+        response = self.replacement_request(token)
+
+        self.assertEqual(response.status_code, 409)
+
+        self.assertEqual(
+            response.get_json()["code"], "stale_meal"
+        )
+
+        self.assertEqual(self.count("meals"), 0)
+
+    def test_replacement_manual_grocery_preserved(self):
+
+        meal_id, token = self.prepare_replacement()
+
+        with closing(self.connect()) as conn:
+
+            with conn:
+
+                manual_id = conn.execute("""
+                    INSERT INTO list_items (
+                        list_type, title, completed
+                    )
+                    VALUES ('grocery', 'Paper towels', 0)
+                """).lastrowid
+
+        response = self.replace_with_chili(token)
+
+        self.assertEqual(response.status_code, 200)
+
+        with closing(self.connect()) as conn:
+
+            item = conn.execute("""
+                SELECT title, completed
+                FROM list_items
+                WHERE id = ?
+            """, (manual_id,)).fetchone()
+
+        self.assertIsNotNone(item)
+        self.assertEqual(item["title"], "Paper towels")
+        self.assertEqual(item["completed"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

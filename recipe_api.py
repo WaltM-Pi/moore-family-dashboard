@@ -4,6 +4,11 @@
 
 import math
 
+from meal_replacement import (
+    validate_replacement_token,
+    StaleMealError
+)
+
 from recipe_scaling import scale_recipe
 
 from recipe_scheduling import (
@@ -343,6 +348,10 @@ def create_recipe_blueprint(
                 data.get("servings")
             )
 
+            replacement_token = validate_replacement_token(
+                data.get("replacement_token")
+            )
+
             generate_groceries = data.get(
                 "generate_groceries", False
             )
@@ -385,17 +394,28 @@ def create_recipe_blueprint(
                         meal_date,
                         servings,
                         reconcile_meal_contributions,
-                        generate_groceries=generate_groceries
+                        generate_groceries=generate_groceries,
+                        replacement_token=replacement_token
                     )
 
-            return jsonify(result), 201
+            return jsonify(result), (
+                200 if result["replaced"] else 201
+            )
+
+        except StaleMealError as error:
+
+            return jsonify(
+                error=str(error),
+                code="stale_meal"
+            ), 409
 
         except MealConflictError as error:
 
             return jsonify(
                 error=str(error),
                 code="meal_conflict",
-                existing_meal=error.meal
+                existing_meal=error.meal,
+                replacement_token=error.token
             ), 409
 
         except ValueError as error:

@@ -550,9 +550,14 @@
                         await loadMeals();
                     }
 
+                    if (typeof loadList === "function") {
+                        await loadList("grocery");
+                    }
+
                     status(
-                        `${result.title} scheduled for `
-                        + `${result.meal_date}.`
+                        `${result.title} `
+                        + (result.replaced ? "replaced dinner" : "scheduled")
+                        + ` for ${result.meal_date}.`
                     );
                 }
             );
