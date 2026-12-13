@@ -1126,6 +1126,28 @@ def pwa_service_worker():
     return response
 
 
+
+# ========================================
+# FAMILY RECIPE BOOK
+# ========================================
+
+from recipe_database import initialize_recipe_database
+from recipe_api import create_recipe_blueprint
+
+app.register_blueprint(
+    create_recipe_blueprint(get_db_connection)
+)
+
+
+def init_recipe_book():
+
+    with closing(get_db_connection()) as conn:
+
+        with conn:
+            initialize_recipe_database(conn)
+
+
 if __name__ == "__main__":
     init_db()
+    init_recipe_book()
     app.run(host="0.0.0.0", port=5000)
