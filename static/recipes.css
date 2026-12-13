@@ -641,3 +641,32 @@
         height: 26px;
     }
 }
+
+/* ========================================
+   MEAL TO RECIPE BOOK IMPORT
+   ======================================== */
+
+.meal-day-card .meal-save-recipe-button {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 8px;
+    padding: 10px;
+    border: 1px solid #d6c8e8;
+    border-radius: 10px;
+    background: #e9e1f3;
+    color: #69548c;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.meal-day-card .meal-save-recipe-button:hover {
+    background: #ded1ed;
+}
+
+@media (max-width: 767px) {
+
+    .meal-day-card .meal-save-recipe-button {
+        min-height: 48px;
+    }
+}

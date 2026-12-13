@@ -1063,6 +1063,57 @@
         });
     }
 
+    window.familyRecipes = {
+
+        openFromMeal(meal) {
+
+            if (saving) {
+
+                throw new Error(
+                    "Please finish saving your current recipe."
+                );
+            }
+
+            if (panel.open) {
+
+                throw new Error(
+                    "Please close the current Recipe Book first."
+                );
+            }
+
+            const draft =
+                window.recipeImport.convertMeal(meal);
+
+            loadVersion++;
+
+            activeRecipe = null;
+
+            panel.showModal();
+
+            openEditor(draft);
+
+            $("recipe-editor-heading").textContent =
+                "Save Meal as Family Recipe";
+
+            $("recipe-servings").value = "";
+
+            $("recipe-servings").placeholder =
+                "Enter original servings";
+
+            let message =
+                "Meal imported. Enter the original serving count.";
+
+            if (draft.reviewCount) {
+
+                message +=
+                    ` Review ${draft.reviewCount} `
+                    + "unspecified or unusual measurements in Notes.";
+            }
+
+            status(message);
+        }
+    };
+
     console.log("Family Recipe Book initialized.");
 
 })();

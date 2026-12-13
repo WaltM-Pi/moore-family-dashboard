@@ -316,6 +316,34 @@ function renderMealWeek() {
             )
         );
 
+        if (meal) {
+
+            const saveRecipe = mealButton(
+                "Save to Recipe Book",
+                () => {
+
+                    try {
+
+                        if (!window.familyRecipes) {
+
+                            throw new Error(
+                                "Recipe Book is unavailable."
+                            );
+                        }
+
+                        window.familyRecipes.openFromMeal(meal);
+
+                    } catch (error) {
+
+                        mealStatus(error.message);
+                    }
+                },
+                "meal-save-recipe-button"
+            );
+
+            card.appendChild(saveRecipe);
+        }
+
         grid.appendChild(card);
     }
 }
