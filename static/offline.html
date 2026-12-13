@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <meta name="theme-color" content="#8065a7">
+
+    <title>Family Hub — Offline</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100dvh;
+            display: grid;
+            place-items: center;
+            padding: 24px;
+            background: #f3eff8;
+            color: #514365;
+            font-family: Arial, sans-serif;
+        }
+
+        main {
+            width: 100%;
+            max-width: 380px;
+            background: white;
+            border-radius: 24px;
+            padding: 30px;
+            text-align: center;
+            box-shadow: 0 8px 30px #8065a722;
+        }
+
+        .symbol {
+            font-size: 48px;
+        }
+
+        h1 {
+            color: #8065a7;
+            font-size: 25px;
+        }
+
+        p {
+            line-height: 1.6;
+        }
+
+        button {
+            width: 100%;
+            min-height: 50px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 12px;
+            background: #8065a7;
+            color: white;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        small {
+            display: block;
+            margin-top: 18px;
+            color: #766e80;
+        }
+    </style>
+</head>
+
+<body>
+
+    <main>
+        <div class="symbol">⌂</div>
+
+        <h1>Moore Family Hub</h1>
+
+        <h2>You're offline</h2>
+
+        <p>
+            We couldn't connect to your Family Hub.
+            Check your internet connection and make
+            sure Tailscale is connected.
+        </p>
+
+        <button onclick="location.reload()">
+            Try Again
+        </button>
+
+        <small>
+            Your family data remains on your home server.
+        </small>
+    </main>
+
+</body>
+</html>

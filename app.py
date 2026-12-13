@@ -1105,6 +1105,27 @@ def calendar_settings_api():
     return jsonify(settings)
 
 
+
+# ========================================
+# PROGRESSIVE WEB APP
+# ========================================
+
+@app.route("/service-worker.js")
+def pwa_service_worker():
+    from flask import send_from_directory
+
+    response = send_from_directory(
+        app.static_folder,
+        "service-worker.js",
+        mimetype="application/javascript"
+    )
+
+    response.headers["Cache-Control"] = "no-cache"
+    response.headers["Service-Worker-Allowed"] = "/"
+
+    return response
+
+
 if __name__ == "__main__":
     init_db()
     app.run(host="0.0.0.0", port=5000)
