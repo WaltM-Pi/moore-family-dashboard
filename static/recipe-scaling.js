@@ -144,6 +144,12 @@
             plus.disabled = desired >= 100;
 
             reset.disabled = desired === original;
+
+            section.dispatchEvent(
+                new CustomEvent("recipe-servings-changed", {
+                    detail: { servings: desired }
+                })
+            );
         }
 
         async function loadScaledRecipe() {
@@ -296,6 +302,8 @@
                 loadScaledRecipe();
             }
         });
+
+        section.getServings = () => desired;
 
         return section;
     }

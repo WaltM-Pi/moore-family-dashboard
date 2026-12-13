@@ -507,3 +507,85 @@
         width: 85px;
     }
 }
+
+/* ========================================
+   RECIPE MEAL SCHEDULING
+   ======================================== */
+
+.recipe-scheduling-controls {
+    margin: 20px 0;
+    padding: 18px;
+    border: 1px solid var(--border, #ded5e8);
+    border-radius: 14px;
+    background: var(--calendar-day, #ffffff);
+}
+
+.recipe-scheduling-controls h3 {
+    margin-top: 0;
+    color: var(--heading, #69548c);
+}
+
+.recipe-scheduling-description {
+    color: var(--muted, #766e80);
+    line-height: 1.5;
+}
+
+.recipe-scheduling-label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-weight: 600;
+}
+
+.recipe-scheduling-date {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+}
+
+.recipe-scheduling-summary {
+    margin: 16px 0;
+    padding: 14px;
+    border-radius: 12px;
+    background: #e5f0e6;
+    color: #365b43;
+}
+
+.recipe-scheduling-summary p {
+    margin: 8px 0;
+}
+
+.recipe-content .recipe-scheduling-submit {
+    width: 100%;
+    min-height: 50px;
+    background: #8065a7;
+    color: white;
+    font-size: 17px;
+}
+
+.recipe-scheduling-submit:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.recipe-scheduling-status {
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--heading, #69548c);
+    overflow-wrap: anywhere;
+}
+
+.recipe-scheduling-controls small {
+    color: var(--muted, #766e80);
+}
+
+@media (max-width: 767px) {
+
+    .recipe-scheduling-controls {
+        padding: 12px;
+    }
+
+    .recipe-scheduling-submit {
+        min-height: 52px;
+    }
+}

@@ -6,6 +6,14 @@ import math
 
 from recipe_scaling import scale_recipe
 
+from recipe_scheduling import (
+    schedule_recipe,
+    validate_meal_date,
+    MealConflictError
+)
+
+from recipe_scaling import validate_servings
+
 from contextlib import closing
 from flask import Blueprint, request, jsonify
 
@@ -313,6 +321,77 @@ def create_recipe_blueprint(
             response.headers["Cache-Control"] = "no-store"
 
             return response
+
+    @api.post("/api/recipes/<int:recipe_id>/schedule")
+    def schedule_saved_recipe(recipe_id):
+
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+
+            return jsonify(
+                error="Invalid scheduling request"
+            ), 400
+
+        try:
+
+            meal_date = validate_meal_date(
+                data.get("meal_date")
+            )
+
+            servings = validate_servings(
+                data.get("servings")
+            )
+
+        except ValueError as error:
+
+            return jsonify(
+                error=str(error)
+            ), 400
+
+        try:
+
+            with closing(connect()) as conn:
+
+                with conn:
+
+                    conn.execute("BEGIN IMMEDIATE")
+
+                    recipe = get_recipe(conn, recipe_id)
+
+                    if recipe is None:
+
+                        return jsonify(
+                            error="Recipe not found"
+                        ), 404
+
+                    from grocery_lifecycle import (
+                        reconcile_meal_contributions
+                    )
+
+                    result = schedule_recipe(
+                        conn,
+                        recipe,
+                        meal_date,
+                        servings,
+                        reconcile_meal_contributions
+                    )
+
+            return jsonify(result), 201
+
+        except MealConflictError as error:
+
+            return jsonify(
+                error=str(error),
+                code="meal_conflict",
+                existing_meal=error.meal
+            ), 409
+
+        except ValueError as error:
+
+            return jsonify(
+                error=str(error)
+            ), 400
 
     @api.post("/api/recipes")
     def create_recipe():

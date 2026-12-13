@@ -540,6 +540,30 @@
             ingredientContainer
         );
 
+        const schedulingControls =
+            window.recipeScheduling.createSchedulingControls(
+                recipe,
+                () => scalingControls.getServings(),
+                async result => {
+
+                    if (typeof loadMeals === "function") {
+                        await loadMeals();
+                    }
+
+                    status(
+                        `${result.title} scheduled for `
+                        + `${result.meal_date}.`
+                    );
+                }
+            );
+
+        scalingControls.addEventListener(
+            "recipe-servings-changed",
+            () => schedulingControls.updateSummary()
+        );
+
+        details.appendChild(schedulingControls);
+
         const stepsHeading = document.createElement("h3");
 
         stepsHeading.textContent = "Cooking Instructions";
