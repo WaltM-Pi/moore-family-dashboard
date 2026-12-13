@@ -151,3 +151,136 @@
 .grocery .list-form button:hover {
     background: #166534;
 }
+
+
+/* MANUAL GROCERY ENTRY UPGRADE */
+
+#grocery-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#grocery-input {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+}
+
+.grocery-entry-details {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 6px 10px;
+    align-items: center;
+}
+
+.grocery-entry-details label {
+    font-size: 13px;
+    color: inherit;
+    opacity: 0.85;
+}
+
+.grocery-entry-details label[for="grocery-quantity"] {
+    grid-column: 1;
+    grid-row: 1;
+}
+
+.grocery-entry-details label[for="grocery-unit"] {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+#grocery-quantity {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+#grocery-unit {
+    grid-column: 2;
+    grid-row: 2;
+}
+
+#grocery-quantity,
+#grocery-unit {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    box-sizing: border-box;
+    padding: 10px;
+    background: #0f172a;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+#grocery-form button[type="submit"] {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+    font-weight: 600;
+}
+
+
+/* MANUAL QUANTITY KEYPAD */
+
+.manual-quantity-pad {
+    width: min(340px, 90vw);
+    max-height: 90vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 14px;
+    padding: 18px;
+}
+
+.manual-quantity-pad::backdrop {
+    background: rgba(0, 0, 0, 0.65);
+}
+
+.manual-quantity-pad h2 {
+    margin: 0 0 12px;
+    font-size: 20px;
+}
+
+.quantity-pad-display {
+    padding: 14px;
+    margin-bottom: 12px;
+    background: #0f172a;
+    border-radius: 8px;
+    font-size: 30px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+.quantity-pad-grid,
+.quantity-pad-controls {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+}
+
+.manual-quantity-pad button {
+    min-height: 46px;
+    border: none;
+    border-radius: 8px;
+    background: #334155;
+    color: #f8fafc;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.quantity-pad-controls button {
+    font-size: 15px;
+}
+
+.quantity-pad-controls button:last-child {
+    background: #15803d;
+}
+
+.quantity-pad-error {
+    color: #f87171;
+    font-size: 14px;
+}

@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="{{ url_for('static', filename='lists.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='lists.css') }}?v=3">
     <link rel="stylesheet" href="/static/keyboard.css">
     <link rel="stylesheet" href="/static/theme.css">
     <link rel="stylesheet" href="/static/calendar-controls.css">
@@ -23,6 +23,7 @@
 <link rel="stylesheet" href="/static/calendar-settings.css?v=1">
 <link rel="stylesheet" href="/static/agenda-panels.css?v=1">
 <link rel="stylesheet" href="/static/touchscreen.css?v=1">
+    <link rel="stylesheet" href="/static/dialogs.css?v=1">
 </head>
 
 <body>
@@ -199,7 +200,75 @@
                         required
                     >
 
-                    <button type="submit" aria-label="Add grocery item">+</button>
+                    <div class="grocery-entry-details">
+
+                        <label for="grocery-quantity">
+                            Quantity
+                        </label>
+
+                        <input
+                            id="grocery-quantity"
+                            type="text"
+                            inputmode="decimal"
+                            autocomplete="off"
+                            value="1"
+                            required
+                        >
+
+                        <label for="grocery-unit">
+                            Measurement
+                        </label>
+
+                        <select id="grocery-unit">
+                            <option value="each">Individual items</option>
+
+                            <optgroup label="Weight">
+                                <option value="lb">Pounds</option>
+                                <option value="oz">Ounces</option>
+                                <option value="g">Grams</option>
+                                <option value="kg">Kilograms</option>
+                            </optgroup>
+
+                            <optgroup label="Volume">
+                                <option value="cup">Cups</option>
+                                <option value="tbsp">Tablespoons</option>
+                                <option value="tsp">Teaspoons</option>
+                                <option value="ml">Milliliters</option>
+                                <option value="l">Liters</option>
+                                <option value="fl oz">Fluid ounces</option>
+                            </optgroup>
+
+                            <optgroup label="Packaging">
+                                <option value="can">Cans</option>
+                                <option value="packet">Packets</option>
+                                <option value="package">Packages</option>
+                                <option value="bag">Bags</option>
+                                <option value="box">Boxes</option>
+                                <option value="bottle">Bottles</option>
+                                <option value="jar">Jars</option>
+                            </optgroup>
+
+                            <optgroup label="Other">
+                                <option value="clove">Cloves</option>
+                                <option value="slice">Slices</option>
+                                <option value="leaf">Leaves</option>
+                                <option value="head">Heads</option>
+                                <option value="stalk">Stalks</option>
+                                <option value="sprig">Sprigs</option>
+                                <option value="bunch">Bunches</option>
+                                <option value="stick">Sticks</option>
+                                <option value="small">Small</option>
+                                <option value="medium">Medium</option>
+                                <option value="large">Large</option>
+                            </optgroup>
+                        </select>
+
+                    </div>
+
+                    <button type="submit"
+                            aria-label="Add grocery item">
+                        + Add Grocery
+                    </button>
                 </form>
 
                 <div id="grocery-items" class="list-items">
@@ -261,21 +330,22 @@
 
     </dialog>
 
-    <script src="{{ url_for('static', filename='script.js') }}?v=32"></script>
+    <script src="/static/dialogs.js?v=1"></script>
+    <script src="{{ url_for('static', filename='script.js') }}?v=33"></script>
     <script src="/static/grocery-categories.js?v=1"></script>
 <script src="/static/grocery-cleanup.js?v=1"></script>
 <script src="/static/grocery-edit.js?v=3"></script>
 <script src="/static/todo-cleanup.js?v=1"></script>
-<script src="/static/lists.js?v=6"></script>
+<script src="/static/lists.js?v=8"></script>
 
-    <script src="/static/keyboard.js?v=2"></script>
+    <script src="/static/keyboard.js?v=3"></script>
     <script src="/static/refresh.js"></script>
     <script src="/static/calendar-controls.js?v=29"></script>
     <script src="/static/panels.js"></script>
     <script src="/static/meals.js?v=3"></script>
 <script src="/static/meal-ai.js?v=1"></script>
 <script src="/static/meal-suggestions.js?v=1"></script>
-<script src="/static/surprise.js?v=3"></script>
+<script src="/static/surprise.js?v=4"></script>
     <script src="/static/recurrence.js?v=2"></script>
     <script src="/static/meal-photos.js?v=2"></script>
     <script src="/static/weekly-groceries.js?v=1"></script>

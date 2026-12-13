@@ -164,7 +164,7 @@ async function loadEvents() {
 
     } catch (error) {
         console.error(error);
-        alert("Unable to load calendar events.");
+        familyAlert("Unable to load calendar events.");
     }
 }
 
@@ -494,7 +494,7 @@ eventForm.addEventListener("submit", async function(event) {
     } catch (error) {
 
         console.error(error);
-        alert(error.message || "Event could not be saved.");
+        await familyAlert(error.message || "Event could not be saved.");
 
     } finally {
 
@@ -509,7 +509,13 @@ eventForm.addEventListener("submit", async function(event) {
 
 async function deleteEvent(eventId, eventTitle) {
 
-    if (!confirm(`Delete "${eventTitle}"?`)) {
+    if (!(await familyConfirm(
+        `Delete "${eventTitle}" from your calendar?`,
+        {
+            title: "Delete Calendar Event?",
+            confirmText: "Delete Event"
+        }
+    ))) {
         return;
     }
 
@@ -531,7 +537,7 @@ async function deleteEvent(eventId, eventTitle) {
     } catch (error) {
 
         console.error(error);
-        alert("Event could not be deleted.");
+        await familyAlert("Event could not be deleted.");
     }
 }
 

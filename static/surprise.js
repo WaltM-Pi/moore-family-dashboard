@@ -454,7 +454,7 @@ document.getElementById("discovery-generate")
 
 
 document.getElementById("surprise-accept")
-    .addEventListener("click", () => {
+    .addEventListener("click", async () => {
 
         const meal = surpriseCurrent;
 
@@ -474,7 +474,14 @@ document.getElementById("surprise-accept")
         ).value.trim();
 
         if (existingTitle && existingTitle !== meal.title) {
-            if (!confirm("Replace the current meal draft?")) {
+            if (!(await familyConfirm(
+                "Replace the current meal draft?",
+                {
+                    title: "Replace Meal Draft?",
+                    confirmText: "Replace Meal",
+                    type: "info"
+                }
+            ))) {
                 return;
             }
         }

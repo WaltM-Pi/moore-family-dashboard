@@ -245,3 +245,82 @@ def save_grocery_override(conn, grocery_id, data):
     """, (grocery_id, quantity, unit))
 
     return grocery_details(conn, item)
+
+
+# ========================================
+# MANUAL GROCERY CONSOLIDATION
+# ========================================
+
+def merge_manual_grocery(conn, title, quantity, unit):
+
+    from grocery_ledger import init_purchase_ledger
+
+    if (
+        isinstance(quantity, bool)
+        or not isinstance(quantity, (int, float))
+        or not 0 < quantity <= 1000000
+        or not math.isfinite(quantity)
+    ):
+        raise ValueError("Enter a valid positive quantity")
+
+    if not isinstance(unit, str) or unit not in UNITS:
+        raise ValueError("Invalid measurement unit")
+
+    init_grocery_edits(conn)
+    init_purchase_ledger(conn)
+
+    normalized = " ".join(title.casefold().split())
+
+    candidates = conn.execute("""
+        SELECT l.id, l.title,
+               o.quantity, o.unit
+        FROM list_items l
+        JOIN grocery_overrides o
+            ON o.grocery_id = l.id
+        WHERE l.list_type = 'grocery'
+        AND l.completed = 0
+        AND NOT EXISTS (
+            SELECT 1
+            FROM grocery_contributions c
+            WHERE c.grocery_id = l.id
+        )
+        AND NOT EXISTS (
+            SELECT 1
+            FROM grocery_purchase_ledger p
+            WHERE p.grocery_id = l.id
+        )
+        ORDER BY l.id
+    """).fetchall()
+
+    for item in candidates:
+
+        existing_name = " ".join(
+            item["title"].casefold().split()
+        )
+
+        if existing_name != normalized:
+            continue
+
+        if item["unit"] not in compatible_units(unit):
+            continue
+
+        additional = convert_quantity(
+            quantity,
+            unit,
+            item["unit"]
+        )
+
+        total = item["quantity"] + additional
+
+        save_grocery_override(
+            conn,
+            item["id"],
+            {
+                "quantity": total,
+                "unit": item["unit"]
+            }
+        )
+
+        return item["id"]
+
+    return None

@@ -350,12 +350,72 @@ def add_list_item(list_type):
 
     with closing(get_db_connection()) as conn:
 
+        if list_type == "grocery":
+
+            if "quantity" in data or "unit" in data:
+
+                from grocery_edit import merge_manual_grocery
+
+                conn.execute("BEGIN IMMEDIATE")
+
+                try:
+
+                    merged_id = merge_manual_grocery(
+                        conn,
+                        title,
+                        data.get("quantity", 1),
+                        data.get("unit", "each")
+                    )
+
+                except (ValueError, LookupError) as error:
+
+                    conn.rollback()
+
+                    return jsonify({
+                        "error": str(error)
+                    }), 400
+
+                if merged_id is not None:
+
+                    conn.commit()
+
+                    return jsonify({
+                        "message": "Grocery quantity increased",
+                        "id": merged_id,
+                        "merged": True
+                    }), 201
+
         cursor = conn.execute("""
             INSERT INTO list_items (list_type, title, completed)
             VALUES (?, ?, 0)
         """, (list_type, title))
 
         item_id = cursor.lastrowid
+
+        if list_type == "grocery":
+
+            if "quantity" in data or "unit" in data:
+
+                from grocery_edit import save_grocery_override
+
+                try:
+
+                    save_grocery_override(
+                        conn,
+                        item_id,
+                        {
+                            "quantity": data.get("quantity", 1),
+                            "unit": data.get("unit", "each")
+                        }
+                    )
+
+                except (ValueError, LookupError) as error:
+
+                    conn.rollback()
+
+                    return jsonify({
+                        "error": str(error)
+                    }), 400
 
         conn.commit()
 

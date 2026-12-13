@@ -143,7 +143,15 @@ function renderList(listType, items) {
 
         deleteButton.addEventListener("click", async () => {
 
-            if (confirm(`Delete "${item.title}"?`)) {
+            if (await familyConfirm(
+                `Remove "${item.title}" from your list?`,
+                {
+                    title: listType === "grocery"
+                        ? "Delete Grocery Item?"
+                        : "Delete Task?",
+                    confirmText: "Delete Item"
+                }
+            )) {
 
                 deleteButton.disabled = true;
 
@@ -204,7 +212,7 @@ function renderList(listType, items) {
 // CREATE LIST ITEM
 // ========================================
 
-async function addListItem(listType, title) {
+async function addListItem(listType, title, details = {}) {
 
     const response = await fetch(`/api/lists/${listType}`, {
 
@@ -215,13 +223,18 @@ async function addListItem(listType, title) {
         },
 
         body: JSON.stringify({
-            title: title
+            title: title,
+            ...details
         })
 
     });
 
     if (!response.ok) {
-        throw new Error("Unable to add item");
+        const result = await response.json().catch(() => ({}));
+
+        throw new Error(
+            result.error || "Unable to add item"
+        );
     }
 
     await loadList(listType);
@@ -259,7 +272,7 @@ async function updateListItem(listType, itemId, completed) {
     } catch (error) {
 
         console.error(error);
-        alert("Unable to update item.");
+        await familyAlert("Unable to update item.");
 
     }
 
@@ -292,7 +305,7 @@ async function deleteListItem(listType, itemId) {
     } catch (error) {
 
         console.error(error);
-        alert("Unable to delete item.");
+        await familyAlert("Unable to delete item.");
 
     }
 
@@ -326,14 +339,45 @@ listTypes.forEach(listType => {
 
         try {
 
-            await addListItem(listType, title);
+            const details = {};
+
+            if (listType === "grocery") {
+
+                const quantityInput =
+                    document.getElementById("grocery-quantity");
+
+                const unitInput =
+                    document.getElementById("grocery-unit");
+
+                const quantity = Number(quantityInput.value);
+
+                if (
+                    !Number.isFinite(quantity) ||
+                    quantity <= 0 ||
+                    quantity > 1000000
+                ) {
+                    throw new Error(
+                        "Enter a valid positive quantity."
+                    );
+                }
+
+                details.quantity = quantity;
+                details.unit = unitInput.value;
+            }
+
+            await addListItem(listType, title, details);
 
             input.value = "";
+
+            if (listType === "grocery") {
+                document.getElementById("grocery-quantity").value = "1";
+                document.getElementById("grocery-unit").value = "each";
+            }
 
         } catch (error) {
 
             console.error(error);
-            alert("Unable to add item.");
+            await familyAlert(error.message || "Unable to add item.");
 
         } finally {
 

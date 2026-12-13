@@ -1,0 +1,120 @@
+/* ========================================
+   MOORE FAMILY HUB — CUSTOM DIALOGS
+   ======================================== */
+
+.family-dialog {
+    width: min(420px, calc(100vw - 32px));
+    max-height: 85vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid #475569;
+    border-radius: 20px;
+    padding: 26px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+}
+
+.family-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(3px);
+}
+
+.family-dialog-icon {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 16px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.family-dialog-danger .family-dialog-icon,
+.family-dialog-error .family-dialog-icon {
+    background: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+}
+
+.family-dialog-success .family-dialog-icon {
+    background: rgba(34, 197, 94, 0.15);
+    color: #4ade80;
+}
+
+.family-dialog h2 {
+    margin: 0 0 12px;
+    font-size: 22px;
+    color: #f8fafc;
+}
+
+.family-dialog p {
+    margin: 0 0 24px;
+    color: #cbd5e1;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+}
+
+.family-dialog-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.family-dialog-actions button {
+    flex: 1;
+    min-width: 0;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.family-dialog-cancel {
+    background: #334155;
+    border: 1px solid #475569;
+    color: #f8fafc;
+}
+
+.family-dialog-confirm {
+    background: #2563eb;
+    border: none;
+    color: white;
+}
+
+.family-dialog-danger .family-dialog-confirm {
+    background: #dc2626;
+}
+
+.family-dialog-success .family-dialog-confirm {
+    background: #15803d;
+}
+
+.family-dialog-actions button:focus-visible {
+    outline: 3px solid #93c5fd;
+    outline-offset: 3px;
+}
+
+.family-dialog-actions button:active {
+    transform: scale(0.98);
+}
+
+@media (max-width: 480px) {
+    .family-dialog {
+        padding: 20px;
+    }
+
+    .family-dialog h2 {
+        font-size: 20px;
+    }
+
+    .family-dialog-actions button {
+        min-height: 48px;
+    }
+}

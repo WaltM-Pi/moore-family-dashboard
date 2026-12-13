@@ -2,6 +2,10 @@
 // VIRTUAL KEYBOARD CONFIGURATION
 // ========================================
 
+const familyHubKioskMode =
+    new URLSearchParams(window.location.search)
+        .get("kiosk") === "1";
+
 let keyboardTarget = null;
 let keyboardShift = false;
 let keyboardSymbols = false;
@@ -233,6 +237,8 @@ function keyboardBackspace() {
 
 function showKeyboard(input) {
 
+    if (!familyHubKioskMode) return;
+
     keyboardTarget = input;
 
     keyboardShift = false;
@@ -308,6 +314,10 @@ keyboardInputs.forEach(id => {
         return;
     }
 
+    if (!familyHubKioskMode) return;
+
+    input.setAttribute("inputmode", "none");
+
     input.addEventListener("focus", () => {
         showKeyboard(input);
     });
@@ -372,7 +382,7 @@ function finishKeyboardInput() {
 
     if (
         input &&
-        ["todo-input", "grocery-input"].includes(input.id) &&
+        input.id === "todo-input" &&
         input.value.trim() &&
         !input.disabled &&
         input.form
@@ -387,4 +397,165 @@ function finishKeyboardInput() {
     }
 
     hideKeyboard();
+}
+
+
+
+// ========================================
+// MANUAL GROCERY QUANTITY KEYPAD
+// ========================================
+
+function openManualQuantityPad(input) {
+
+    if (document.getElementById("manual-quantity-pad")) {
+        return;
+    }
+
+    hideKeyboard();
+
+    const dialog = document.createElement("dialog");
+
+    dialog.id = "manual-quantity-pad";
+    dialog.className = "manual-quantity-pad";
+
+    const heading = document.createElement("h2");
+    heading.textContent = "Enter Quantity";
+
+    const display = document.createElement("div");
+    display.className = "quantity-pad-display";
+    display.textContent = input.value || "1";
+
+    const keypad = document.createElement("div");
+    keypad.className = "quantity-pad-grid";
+
+    const error = document.createElement("p");
+    error.className = "quantity-pad-error";
+    error.setAttribute("role", "alert");
+
+    let value = input.value || "1";
+    let replaceOnType = true;
+
+    function render() {
+        display.textContent = value || "0";
+        error.textContent = "";
+    }
+
+    function makeButton(label, action) {
+
+        const button = document.createElement("button");
+
+        button.type = "button";
+        button.textContent = label;
+        button.addEventListener("click", action);
+
+        return button;
+    }
+
+    for (const key of [
+        "1", "2", "3",
+        "4", "5", "6",
+        "7", "8", "9",
+        ".", "0", "⌫"
+    ]) {
+
+        keypad.appendChild(makeButton(key, () => {
+
+            if (replaceOnType) {
+                value = "";
+                replaceOnType = false;
+            }
+
+            if (key === "⌫") {
+                value = value.slice(0, -1);
+
+            } else if (key === ".") {
+
+                if (!value.includes(".")) {
+                    value += value ? "." : "0.";
+                }
+
+            } else if (value.length < 16) {
+                value += key;
+            }
+
+            render();
+        }));
+    }
+
+    const controls = document.createElement("div");
+    controls.className = "quantity-pad-controls";
+
+    controls.append(
+        makeButton("Clear", () => {
+            value = "";
+            replaceOnType = false;
+            render();
+        }),
+
+        makeButton("Cancel", () => {
+            dialog.close();
+        }),
+
+        makeButton("Done", () => {
+
+            const amount = Number(value);
+
+            if (
+                !Number.isFinite(amount) ||
+                amount <= 0 ||
+                amount > 1000000
+            ) {
+                error.textContent =
+                    "Enter a valid positive quantity.";
+                return;
+            }
+
+            input.value = String(amount);
+
+            input.dispatchEvent(
+                new Event("input", { bubbles: true })
+            );
+
+            dialog.close();
+        })
+    );
+
+    dialog.append(
+        heading,
+        display,
+        keypad,
+        error,
+        controls
+    );
+
+    document.body.appendChild(dialog);
+
+    dialog.addEventListener("close", () => {
+        dialog.remove();
+    });
+
+    dialog.showModal();
+}
+
+const manualQuantityInput =
+    document.getElementById("grocery-quantity");
+
+if (manualQuantityInput && familyHubKioskMode) {
+
+    manualQuantityInput.readOnly = true;
+    manualQuantityInput.inputMode = "none";
+
+    manualQuantityInput.addEventListener("click", () => {
+        openManualQuantityPad(manualQuantityInput);
+    });
+
+    manualQuantityInput.addEventListener("keydown", event => {
+
+        if (event.key === "Enter" || event.key === " ") {
+
+            event.preventDefault();
+
+            openManualQuantityPad(manualQuantityInput);
+        }
+    });
 }
