@@ -270,3 +270,156 @@ body.family-mobile {
     gap: 4px;
 }
 
+
+/* ========================================
+   MOBILE SHOPPING EXPERIENCE
+   ======================================== */
+
+.mobile-shopping-controls,
+.mobile-grocery-form-toggle {
+    display: none;
+}
+
+.family-mobile .mobile-shopping-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 12px 0 18px;
+}
+
+.family-mobile .mobile-shopping-progress {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    background: #e5f0e6;
+    color: #42684b;
+    padding: 16px;
+    border-radius: 14px;
+}
+
+.mobile-shopping-label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mobile-shopping-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+#mobile-shopping-remaining {
+    font-size: 24px;
+}
+
+#mobile-shopping-percent {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.mobile-shopping-track {
+    height: 10px;
+    border-radius: 20px;
+    background: #c6ddcc;
+    overflow: hidden;
+}
+
+#mobile-shopping-fill {
+    width: 0;
+    height: 100%;
+    border-radius: 20px;
+    background: #58966a;
+    transition: width 0.2s ease;
+}
+
+#mobile-shopping-count {
+    font-size: 13px;
+}
+
+.family-mobile #mobile-grocery-search {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    background: var(--calendar-day);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.mobile-hide-purchased {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    font-weight: 600;
+    color: var(--heading);
+    cursor: pointer;
+}
+
+.mobile-hide-purchased input {
+    width: 24px;
+    height: 24px;
+    accent-color: #58966a;
+}
+
+.family-mobile .mobile-shopping-filtered {
+    display: none !important;
+}
+
+.family-mobile .mobile-grocery-form-toggle {
+    display: block;
+    width: 100%;
+    min-height: 48px;
+    margin: 10px 0;
+    padding: 12px;
+    background: #d5e9d8;
+    color: #365b43;
+    border: 1px solid #b7d3bf;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.family-mobile .grocery-panel.mobile-form-collapsed
+.list-form {
+    display: none;
+}
+
+.family-mobile .grocery-panel .list-item {
+    min-height: 66px;
+    margin: 0;
+}
+
+.family-mobile .grocery-panel
+.list-item input[type="checkbox"] {
+    min-width: 30px;
+    width: 30px;
+    height: 30px;
+    accent-color: #58966a;
+}
+
+.family-mobile .grocery-panel .grocery-category {
+    padding: 6px;
+    margin-bottom: 10px;
+}
+
+.family-mobile .grocery-panel
+.grocery-category-header {
+    min-height: 48px;
+    font-size: 16px;
+}
+
+#mobile-shopping-empty {
+    padding: 15px;
+    text-align: center;
+    color: #42684b;
+    background: #e5f0e6;
+    border-radius: 10px;
+}
+
+#mobile-shopping-empty[hidden] {
+    display: none;
+}
