@@ -387,3 +387,123 @@
         font-size: 14px;
     }
 }
+
+/* ========================================
+   AUTOMATIC RECIPE SCALING
+   ======================================== */
+
+.recipe-scaling-controls {
+    padding: 16px;
+    margin: 20px 0;
+    border: 1px solid var(--border, #ded5e8);
+    border-radius: 14px;
+    background: var(--calendar-day, #ffffff);
+}
+
+.recipe-original-servings {
+    color: var(--muted, #766e80);
+    font-size: 14px;
+    margin: 0 0 14px;
+}
+
+.recipe-serving-adjustment {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-weight: 600;
+}
+
+.recipe-serving-buttons {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.recipe-serving-buttons button {
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    padding: 0;
+    font-size: 23px;
+    background: #e9e1f3;
+    color: #69548c;
+}
+
+.recipe-serving-buttons .recipe-serving-value {
+    width: 70px;
+    text-align: center;
+    font-size: 23px;
+    font-weight: bold;
+    color: var(--heading, #69548c);
+    appearance: textfield;
+}
+
+.recipe-serving-value::-webkit-inner-spin-button,
+.recipe-serving-value::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+}
+
+.recipe-scaling-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.recipe-scaling-multiplier {
+    color: #42684b;
+    font-weight: 600;
+}
+
+.recipe-serving-reset {
+    font-size: 14px !important;
+}
+
+.recipe-scaling-status {
+    font-size: 14px;
+    color: var(--heading, #69548c);
+    margin: 12px 0;
+}
+
+.recipe-scaling-controls small {
+    color: var(--muted, #766e80);
+}
+
+.recipe-scaling-controls button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.recipe-scaled-ingredients[aria-busy="true"] {
+    min-height: 60px;
+    opacity: 0.5;
+}
+
+@media (max-width: 767px) {
+
+    .recipe-scaling-controls {
+        padding: 12px;
+    }
+
+    .recipe-serving-adjustment {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .recipe-serving-buttons {
+        justify-content: center;
+    }
+
+    .recipe-serving-buttons button {
+        width: 52px;
+        height: 52px;
+    }
+
+    .recipe-serving-buttons .recipe-serving-value {
+        width: 85px;
+    }
+}

@@ -4,6 +4,8 @@
 
 import math
 
+from recipe_scaling import scale_recipe
+
 from contextlib import closing
 from flask import Blueprint, request, jsonify
 
@@ -263,6 +265,54 @@ def create_recipe_blueprint(
                 return jsonify(error="Recipe not found"), 404
 
             return jsonify(result)
+
+    @api.get("/api/recipes/<int:recipe_id>/scale")
+    def scaled_recipe(recipe_id):
+
+        raw_servings = request.args.get("servings", "")
+
+        if (
+            not raw_servings.isascii()
+            or not raw_servings.isdecimal()
+            or len(raw_servings) > 3
+        ):
+            return jsonify(
+                error="Invalid serving count"
+            ), 400
+
+        desired = int(raw_servings)
+
+        with closing(connect()) as conn:
+
+            with conn:
+
+                conn.execute("BEGIN")
+
+                recipe = get_recipe(conn, recipe_id)
+
+                if recipe is None:
+                    return jsonify(
+                        error="Recipe not found"
+                    ), 404
+
+                try:
+
+                    result = scale_recipe(
+                        recipe,
+                        desired
+                    )
+
+                except ValueError as error:
+
+                    return jsonify(
+                        error=str(error)
+                    ), 400
+
+            response = jsonify(result)
+
+            response.headers["Cache-Control"] = "no-store"
+
+            return response
 
     @api.post("/api/recipes")
     def create_recipe():

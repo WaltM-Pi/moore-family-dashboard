@@ -516,33 +516,29 @@
 
         details.appendChild(actions);
 
-        const ingredientsHeading = document.createElement("h3");
+        const ingredientContainer =
+            document.createElement("div");
+
+        ingredientContainer.className =
+            "recipe-scaled-ingredients";
+
+        const scalingControls =
+            window.recipeScaling.createScalingControls(
+                recipe,
+                ingredientContainer
+            );
+
+        details.appendChild(scalingControls);
+
+        const ingredientsHeading =
+            document.createElement("h3");
 
         ingredientsHeading.textContent = "Ingredients";
 
-        details.appendChild(ingredientsHeading);
-
-        for (const ingredient of recipe.ingredients) {
-
-            const row = document.createElement("div");
-
-            row.className = "recipe-detail-ingredient";
-
-            const name = document.createElement("span");
-
-            name.textContent = ingredient.name;
-
-            const amount = document.createElement("strong");
-
-            amount.textContent = [
-                ingredient.quantity ?? "",
-                ingredient.unit
-            ].filter(value => value !== "").join(" ");
-
-            row.append(name, amount);
-
-            details.appendChild(row);
-        }
+        details.append(
+            ingredientsHeading,
+            ingredientContainer
+        );
 
         const stepsHeading = document.createElement("h3");
 
@@ -643,10 +639,9 @@
                    required>
 
             <input class="recipe-ingredient-quantity"
-                   type="number"
-                   min="0.000001"
-                   max="1000000"
-                   step="any"
+                   type="text"
+                   maxlength="49"
+                   autocomplete="off"
                    placeholder="Qty"
                    aria-label="Ingredient quantity">
 
@@ -780,6 +775,26 @@
 
             if (saving) return;
 
+            for (const input of editor.querySelectorAll(
+                ".recipe-ingredient-quantity"
+            )) {
+
+                try {
+
+                    window.recipeQuantities.parseQuantity(
+                        input.value
+                    );
+
+                } catch (error) {
+
+                    status(error.message);
+
+                    input.focus();
+
+                    return;
+                }
+            }
+
             const ingredients = Array.from(
                 editor.querySelectorAll(
                     ".recipe-ingredient-row"
@@ -796,9 +811,8 @@
                         ".recipe-ingredient-name"
                     ).value.trim(),
 
-                    quantity: amount === ""
-                        ? null
-                        : Number(amount),
+                    quantity:
+                        window.recipeQuantities.parseQuantity(amount),
 
                     unit: row.querySelector(
                         ".recipe-ingredient-unit"
