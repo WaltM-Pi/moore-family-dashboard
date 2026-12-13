@@ -96,16 +96,24 @@ class RecipePhotoTests(unittest.TestCase):
         if data is None:
             data = self.make_image()
 
-        return self.client.post(
-            f"/api/recipes/{recipe_id}/photo",
-            data={
-                "photo": (
-                    BytesIO(data),
-                    "test.jpg"
-                )
-            },
-            content_type="multipart/form-data"
-        )
+        from werkzeug.test import EnvironBuilder
+
+        with closing(BytesIO(data)) as upload:
+
+            with closing(EnvironBuilder(
+                path=f"/api/recipes/{recipe_id}/photo",
+                method="POST",
+                data={
+                    "photo": (upload, "test.jpg")
+                },
+                content_type="multipart/form-data"
+            )) as builder:
+
+                environ = builder.get_environ()
+
+                with closing(environ["wsgi.input"]):
+
+                    return self.client.open(environ)
 
     def saved_path(self):
 
