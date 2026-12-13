@@ -1,0 +1,462 @@
+/* ========================================
+   MOORE FAMILY DASHBOARD
+   LAVENDER PASTEL THEME
+   ======================================== */
+
+:root {
+    --background: #f3f0f8;
+    --surface: #ffffff;
+    --text: #514365;
+    --muted: #776b84;
+    --primary: #8065a7;
+    --heading: #69528f;
+    --lavender: #d8c5f0;
+    --lavender-light: #f1e8fa;
+    --calendar-day: #f8f6fb;
+    --border: #e1d8eb;
+
+    --weather: #e5eff8;
+    --weather-text: #456582;
+
+    --sage: #e5f0e6;
+    --sage-text: #42684b;
+
+    --peach: #f8e3d5;
+    --peach-text: #80563d;
+
+    --shadow: 0 3px 12px rgba(81, 67, 101, 0.06);
+}
+
+
+/* ========================================
+   GENERAL APPEARANCE
+   ======================================== */
+
+body {
+    background: var(--background);
+    color: var(--text);
+    color-scheme: light;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 18px;
+}
+
+h1, h2, h3 {
+    color: var(--heading);
+}
+
+.subtitle,
+.empty-message,
+#date,
+#agenda-date {
+    color: var(--muted);
+}
+
+#time {
+    color: var(--text);
+}
+
+button {
+    transition: background-color 0.15s ease;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+
+/* ========================================
+   FAMILY CALENDAR
+   ======================================== */
+
+.calendar {
+    background: var(--surface);
+}
+
+.calendar-weekdays {
+    color: var(--muted);
+}
+
+.calendar-day {
+    background: var(--calendar-day);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.calendar-day:hover {
+    background: var(--lavender-light);
+}
+
+.calendar-day.today {
+    background: var(--lavender);
+    border: 2px solid var(--primary);
+    color: var(--text);
+    font-weight: bold;
+}
+
+.calendar-navigation button,
+#today-button {
+    background: var(--lavender-light);
+    color: var(--heading);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+}
+
+.calendar-navigation button:hover,
+#today-button:hover {
+    background: var(--lavender);
+}
+
+
+/* ========================================
+   EVENT CATEGORY COLORS
+   ======================================== */
+
+.family {
+    background: #d5e9d8;
+    color: #365b43;
+}
+
+.work {
+    background: #e3d5f3;
+    color: #604780;
+}
+
+.appointment {
+    background: var(--peach);
+    color: var(--peach-text);
+}
+
+.other {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.calendar-event {
+    border-radius: 5px;
+    font-weight: 500;
+}
+
+
+/* ========================================
+   WEATHER WIDGET
+   ======================================== */
+
+.weather {
+    background: var(--weather);
+    border-color: #cddfec;
+    color: var(--weather-text);
+}
+
+.weather h2,
+.weather h3,
+.weather .location,
+.weather .feels-like,
+.weather p {
+    color: var(--weather-text);
+}
+
+#temperature {
+    color: #385773;
+}
+
+.weather-stat {
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 10px;
+}
+
+
+/* ========================================
+   AGENDA AND UPCOMING EVENTS
+   ======================================== */
+
+.agenda-row {
+    background: var(--calendar-day);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.agenda-row p,
+.agenda-row h3 {
+    color: var(--text);
+}
+
+.date-badge {
+    background: var(--lavender-light);
+    color: var(--heading);
+}
+
+.event-countdown,
+.countdown {
+    color: var(--muted);
+}
+
+
+/* ========================================
+   TO-DO LIST
+   ======================================== */
+
+.todo {
+    background: var(--lavender-light);
+}
+
+.todo h2 {
+    color: var(--heading);
+}
+
+.todo .list-form button {
+    background: var(--primary);
+    color: white;
+}
+
+.todo .list-progress > div {
+    background: var(--primary);
+}
+
+.todo input[type="checkbox"] {
+    accent-color: var(--primary);
+}
+
+
+/* ========================================
+   GROCERY LIST
+   ======================================== */
+
+.grocery {
+    background: var(--sage);
+    border-color: #cddfce;
+    color: var(--sage-text);
+}
+
+.grocery h2 {
+    color: var(--sage-text);
+}
+
+.grocery .list-form button {
+    background: #658d6e;
+    color: white;
+}
+
+.grocery .list-progress > div {
+    background: #658d6e;
+}
+
+.grocery input[type="checkbox"] {
+    accent-color: #658d6e;
+}
+
+
+/* ========================================
+   SHARED LIST STYLING
+   ======================================== */
+
+.list-form input {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.list-form input::placeholder {
+    color: var(--muted);
+}
+
+.list-count {
+    background: rgba(255, 255, 255, 0.7);
+    color: var(--text);
+}
+
+.list-progress {
+    background: rgba(81, 67, 101, 0.12);
+}
+
+.list-item {
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--text);
+    border-radius: 10px;
+}
+
+.list-item.completed {
+    color: var(--muted);
+}
+
+.list-delete,
+.delete-button {
+    background: #f8dfe3;
+    color: #994653;
+}
+
+
+/* ========================================
+   EVENT CREATION WINDOW
+   ======================================== */
+
+#event-modal {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+}
+
+#event-modal::backdrop {
+    background: rgba(81, 67, 101, 0.4);
+}
+
+#event-modal input,
+#event-modal select {
+    background: var(--calendar-day);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+#event-modal input::placeholder {
+    color: var(--muted);
+}
+
+#save-event {
+    background: var(--primary);
+    color: white;
+}
+
+#cancel-event {
+    background: var(--lavender-light);
+    color: var(--heading);
+}
+
+
+/* ========================================
+   VIRTUAL KEYBOARD
+   ======================================== */
+
+.virtual-keyboard {
+    background: var(--background);
+    border-color: var(--lavender);
+}
+
+.keyboard-key {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border);
+}
+
+.keyboard-key.special {
+    background: var(--lavender-light);
+}
+
+.keyboard-key:active {
+    background: var(--lavender);
+}
+
+.keyboard-key.done,
+.keyboard-key.active {
+    background: var(--primary);
+    color: white;
+}
+/* ========================================
+   FINAL LAYOUT REFINEMENTS
+   ======================================== */
+
+.card h2 {
+    color: var(--heading);
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+.weather h2 {
+    color: var(--weather-text);
+}
+
+.grocery h2 {
+    color: var(--sage-text);
+}
+
+.header {
+    padding: 4px 8px;
+}
+
+.branding h1 {
+    color: var(--heading);
+    margin: 0;
+}
+
+.subtitle {
+    margin-top: 5px;
+    margin-bottom: 0;
+}
+
+.header-clock p {
+    margin: 3px 0;
+}
+
+.calendar-day {
+    min-height: 85px;
+}
+
+.calendar-event {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.3;
+    padding: 5px;
+}
+
+.calendar-navigation button {
+    min-width: 44px;
+    min-height: 44px;
+}
+
+#today-button {
+    min-height: 40px;
+}
+
+.list-item.completed {
+    opacity: 0.85;
+}
+
+.list-item.completed span {
+    color: var(--muted);
+}
+
+.agenda-row {
+    padding: 10px;
+}
+
+.dashboard {
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.main-column,
+.sidebar {
+    gap: 12px;
+}
+
+@media (min-width: 1000px) and (max-height: 900px) {
+    .calendar-day {
+        min-height: 65px;
+    }
+
+    .card {
+        padding: 12px;
+    }
+
+    .calendar-navigation {
+        margin-bottom: 8px;
+    }
+
+    .list-items {
+        max-height: 180px;
+    }
+
+    .agenda-row {
+        padding: 8px;
+    }
+}
+

@@ -4,41 +4,106 @@
     <meta charset="UTF-8">
     <title>Moore Family Dashboard</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='lists.css') }}">
+    <link rel="stylesheet" href="/static/keyboard.css">
+    <link rel="stylesheet" href="/static/theme.css">
+    <link rel="stylesheet" href="/static/calendar-controls.css">
+    <link rel="stylesheet" href="/static/panels.css?v=2">
+    <link rel="stylesheet" href="/static/meals.css?v=2">
+<link rel="stylesheet" href="/static/meal-ai.css?v=1">
+<link rel="stylesheet" href="/static/surprise.css?v=3">
+    <link rel="stylesheet" href="/static/recurrence.css?v=1">
+    <link rel="stylesheet" href="/static/weekly-groceries.css?v=1">
+    <link rel="stylesheet" href="/static/grocery-categories.css?v=1">
+    <link rel="stylesheet" href="/static/grocery-cleanup.css?v=1">
 </head>
 
 <body>
 
-    <!-- ========================================
-         DASHBOARD HEADER
-         ======================================== -->
+    <!-- DASHBOARD HEADER -->
 
     <header class="header">
-
         <div class="branding">
             <h1>Moore Family Dashboard</h1>
-            <p class="subtitle">Our family, organized.</p>
+            <p class="subtitle">Wally Stinky</p>
         </div>
 
         <div class="header-clock">
             <p id="time"></p>
             <p id="date"></p>
         </div>
-
     </header>
 
-
-    <!-- ========================================
-         MAIN DASHBOARD
-         ======================================== -->
-
     <main class="dashboard">
+
+        <!-- MAIN COLUMN -->
+
+        <div class="main-column">
+
+            <!-- FAMILY CALENDAR -->
+
+            <section class="card calendar">
+
+                <h2>Family Calendar</h2>
+
+                <div class="calendar-navigation">
+                    <button id="prev-month" aria-label="Previous month">❮</button>
+                    <h3 id="month-year"></h3>
+                    <button id="next-month" aria-label="Next month">❯</button>
+                </div>
+
+                <button id="today-button">Today</button>
+
+                <div class="calendar-weekdays">
+                    <div>Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
+                </div>
+
+                <div id="calendar-days"></div>
+
+            </section>
+
+            <!-- TODAY'S AGENDA -->
+
+            <section class="card agenda">
+
+                <div class="widget-heading">
+                    <h2>Today's Agenda</h2>
+                    <span id="agenda-date"></span>
+                </div>
+
+                <div id="agenda-events">
+                    <p class="empty-message">No scheduled events today.</p>
+                </div>
+
+            </section>
+
+            <!-- UPCOMING EVENTS -->
+
+            <section class="card upcoming">
+
+                <h2>Upcoming Events</h2>
+
+                <div id="upcoming-events">
+                    <p class="empty-message">No upcoming events.</p>
+                </div>
+
+            </section>
+
+        </div>
 
         <!-- SIDEBAR -->
 
         <aside class="sidebar">
 
-            <!-- WEATHER WIDGET -->
+            <!-- WEATHER -->
 
             <div class="card weather">
 
@@ -74,69 +139,75 @@
 
             </div>
 
+            <!-- TO-DO LIST -->
 
-            <!-- TO-DO LIST WIDGET -->
+            <section class="card todo">
 
-            <div class="card todo">
+                <div class="list-heading">
+                    <h2>To-do List</h2>
+                    <span id="todo-count" class="list-count">0/0</span>
+                </div>
 
-                <h2>To-do List</h2>
-                <p>No tasks added yet.</p>
+                <div class="list-progress">
+                    <div id="todo-progress"></div>
+                </div>
 
-            </div>
+                <form id="todo-form" class="list-form">
+                    <input
+                        type="text"
+                        id="todo-input"
+                        placeholder="Add a task..."
+                        aria-label="New task"
+                        maxlength="200"
+                        required
+                    >
+
+                    <button type="submit" aria-label="Add task">+</button>
+                </form>
+
+                <div id="todo-items" class="list-items">
+                    <p class="empty-message">No tasks added yet.</p>
+                </div>
+
+            </section>
+
+            <!-- GROCERY LIST -->
+
+            <section class="card grocery">
+
+                <div class="list-heading">
+                    <h2>Grocery List</h2>
+                    <span id="grocery-count" class="list-count">0/0</span>
+                </div>
+
+                <div class="list-progress">
+                    <div id="grocery-progress"></div>
+                </div>
+
+                <form id="grocery-form" class="list-form">
+                    <input
+                        type="text"
+                        id="grocery-input"
+                        placeholder="Add a grocery item..."
+                        aria-label="New grocery item"
+                        maxlength="200"
+                        required
+                    >
+
+                    <button type="submit" aria-label="Add grocery item">+</button>
+                </form>
+
+                <div id="grocery-items" class="list-items">
+                    <p class="empty-message">No groceries added yet.</p>
+                </div>
+
+            </section>
 
         </aside>
 
-
-        <!-- ========================================
-             FAMILY CALENDAR
-             ======================================== -->
-
-        <section class="card calendar">
-
-            <h2>Family Calendar</h2>
-
-            <!-- MONTH NAVIGATION -->
-
-            <div class="calendar-navigation">
-
-                <button id="prev-month">❮</button>
-
-                <h3 id="month-year"></h3>
-
-                <button id="next-month">❯</button>
-
-            </div>
-
-            <button id="today-button">Today</button>
-
-
-            <!-- WEEKDAY HEADINGS -->
-
-            <div class="calendar-weekdays">
-
-                <div>Sun</div>
-                <div>Mon</div>
-                <div>Tue</div>
-                <div>Wed</div>
-                <div>Thu</div>
-                <div>Fri</div>
-                <div>Sat</div>
-
-            </div>
-
-
-            <!-- GENERATED CALENDAR DATES -->
-
-            <div id="calendar-days"></div>
-
-        </section>
-
     </main>
 
-
-    <!-- ========================================
-         EVENT CREATION MODAL
-         ======================================== -->
+    <!-- EVENT CREATION MODAL -->
 
     <dialog id="event-modal">
 
@@ -146,43 +217,28 @@
 
         <form id="event-form">
 
-            <!-- EVENT NAME -->
-
             <label for="event-title">Event Name</label>
 
             <input
                 type="text"
                 id="event-title"
                 placeholder="Enter event name"
+                maxlength="200"
                 required
             >
 
-
-            <!-- EVENT TIME -->
-
             <label for="event-time">Event Time</label>
 
-            <input
-                type="time"
-                id="event-time"
-            >
-
-
-            <!-- EVENT CATEGORY -->
+            <input type="time" id="event-time">
 
             <label for="event-category">Category</label>
 
             <select id="event-category">
-
                 <option value="Family">Family</option>
                 <option value="Work">Work</option>
                 <option value="Appointment">Appointment</option>
                 <option value="Other">Other</option>
-
             </select>
-
-
-            <!-- MODAL BUTTONS -->
 
             <div class="modal-buttons">
 
@@ -200,12 +256,21 @@
 
     </dialog>
 
+    <script src="{{ url_for('static', filename='script.js') }}?v=30"></script>
+    <script src="/static/grocery-categories.js?v=1"></script>
+<script src="/static/grocery-cleanup.js?v=1"></script>
+<script src="/static/lists.js?v=3"></script>
 
-    <!-- ========================================
-         JAVASCRIPT CONNECTION
-         ======================================== -->
-
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
-
+    <script src="/static/keyboard.js?v=2"></script>
+    <script src="/static/refresh.js"></script>
+    <script src="/static/calendar-controls.js?v=29"></script>
+    <script src="/static/panels.js"></script>
+    <script src="/static/meals.js?v=3"></script>
+<script src="/static/meal-ai.js?v=1"></script>
+<script src="/static/meal-suggestions.js?v=1"></script>
+<script src="/static/surprise.js?v=3"></script>
+    <script src="/static/recurrence.js?v=1"></script>
+    <script src="/static/meal-photos.js?v=2"></script>
+    <script src="/static/weekly-groceries.js?v=1"></script>
 </body>
 </html>

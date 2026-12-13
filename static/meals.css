@@ -1,0 +1,286 @@
+.card.meal-widget {
+    background: #f8e3d5;
+    color: #80563d;
+    text-align: left;
+    width: 100%;
+}
+
+.meal-widget h2 {
+    color: #80563d;
+}
+
+.meal-preview-label {
+    font-size: 13px;
+    margin: 8px 0;
+    opacity: 0.8;
+}
+
+#meal-preview-title {
+    font-size: 21px;
+    font-weight: bold;
+    overflow-wrap: anywhere;
+}
+
+.meal-preview-link {
+    font-size: 13px;
+    margin-top: 14px;
+}
+
+.meal-panel-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #80563d;
+}
+
+.meal-panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.meal-panel-header h1 {
+    margin: 0;
+    font-size: 28px;
+}
+
+.meal-panel-header p {
+    margin: 5px 0;
+}
+
+.meal-panel button {
+    background: #eed0bd;
+    color: #80563d;
+    border: 1px solid #dfbfa9;
+    border-radius: 9px;
+    padding: 10px 15px;
+    min-height: 44px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.meal-navigation {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.meal-navigation h2 {
+    font-size: 19px;
+    margin: 0;
+}
+
+#meal-week-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.meal-day-card {
+    background: #fffaf6;
+    border: 1px solid #e8d5c8;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+.meal-day-card h3 {
+    font-size: 14px;
+    margin: 0;
+}
+
+.meal-day-card h2 {
+    font-size: 20px;
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+}
+
+.meal-day-card.meal-today {
+    border: 2px solid #bc8b6d;
+    background: #f8e3d5;
+}
+
+.meal-day-card > button:last-child {
+    margin-top: auto;
+}
+
+.meal-ingredient-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.meal-ingredient-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    min-height: 30px;
+    overflow-wrap: anywhere;
+}
+
+.meal-ingredient-row input {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    accent-color: #72977a;
+}
+
+.meal-panel .meal-transfer-button {
+    background: #e5f0e6;
+    color: #42684b;
+    border-color: #b8d2bd;
+}
+
+#meal-editor {
+    background: #fffaf6;
+    border: 1px solid #e8d5c8;
+    border-radius: 15px;
+    padding: 20px;
+    margin-top: 20px;
+}
+
+#meal-editor[hidden],
+.meal-panel button[hidden] {
+    display: none;
+}
+
+#meal-editor h2 {
+    margin-top: 0;
+}
+
+#meal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#meal-form input {
+    background: #ffffff;
+    color: #80563d;
+    border: 1px solid #dfbfa9;
+    border-radius: 8px;
+    padding: 12px;
+    min-height: 48px;
+    font-size: 16px;
+    width: 100%;
+    min-width: 0;
+}
+
+#meal-ingredient-fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.meal-ingredient-field {
+    display: grid;
+    grid-template-columns: 2fr 1fr 44px;
+    gap: 8px;
+}
+
+.meal-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.meal-actions button[type="submit"] {
+    background: #80563d;
+    color: white;
+}
+
+#delete-meal {
+    background: #f5d9d9;
+    color: #9b4545;
+}
+
+#meal-status {
+    position: sticky;
+    bottom: 8px;
+    background: #fffaf6;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 15px;
+    font-weight: 600;
+    text-align: center;
+}
+
+#meal-status:empty {
+    display: none;
+}
+
+.meal-panel .virtual-keyboard {
+    position: sticky;
+    bottom: 0;
+    left: auto;
+    right: auto;
+    transform: none;
+    width: 100%;
+    max-width: 1100px;
+    margin: 20px auto 0;
+    box-sizing: border-box;
+}
+
+.meal-panel .keyboard-key {
+    padding: 5px;
+    background: white;
+    color: #514365;
+    border-color: #d8c5f0;
+}
+
+@media (max-width: 900px) {
+    #meal-week-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 550px) {
+    #meal-week-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .meal-panel-header h1 {
+        font-size: 21px;
+    }
+}
+
+/* Ingredient transfer status */
+
+.ingredient-transferred {
+    background: #e5f0e6;
+    border-radius: 10px;
+    padding: 8px;
+    color: #42684b;
+    flex-wrap: wrap;
+}
+
+.ingredient-transferred input {
+    display: none;
+}
+
+.ingredient-transfer-status {
+    font-size: 12px;
+    font-weight: 600;
+    color: #42684b;
+}
+
+.meal-transfer-complete {
+    background: #e5f0e6;
+    color: #42684b;
+    border: 1px solid #c5ddc8;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 8px;
+}

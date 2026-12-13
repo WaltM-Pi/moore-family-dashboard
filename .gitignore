@@ -6,3 +6,13 @@ __pycache__/
 *.db
 *.db-*
 *.bak
+
+# Private data and development backups
+.env
+.env.*
+*.db
+*.db-*
+*.bak
+.venv/
+__pycache__/
+static/meal-images/

@@ -1,0 +1,65 @@
+.calendar-event.birthday,
+.event-date-badge.birthday,
+.details-category.birthday {
+    background: #d8c5f0;
+    color: #634786;
+}
+
+.calendar-event.anniversary,
+.event-date-badge.anniversary,
+.details-category.anniversary {
+    background: #f3c9d8;
+    color: #85465f;
+}
+
+.calendar-event.federal,
+.event-date-badge.federal,
+.details-category.federal {
+    background: #c9dff2;
+    color: #365b80;
+}
+
+.calendar-event.observance,
+.event-date-badge.observance,
+.details-category.observance {
+    background: #f8dfb5;
+    color: #805b28;
+}
+
+.recurrence-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.recurrence-controls select,
+#delete-scope {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px;
+    border: 1px solid #e1d8eb;
+    border-radius: 10px;
+    background: white;
+    color: #514365;
+    font-size: 16px;
+}
+
+#recurrence-description {
+    font-size: 13px;
+    color: #776b84;
+    margin: 0;
+}
+
+#event-modal {
+    overflow-y: auto;
+}
+
+#details-delete[hidden],
+#recurring-delete-options[hidden] {
+    display: none !important;
+}
+
+#recurring-delete-options {
+    margin: 15px 0;
+}

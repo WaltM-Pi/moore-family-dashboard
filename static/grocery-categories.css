@@ -1,0 +1,53 @@
+.grocery-category {
+    border-radius: 14px;
+    padding: 8px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(81, 67, 101, 0.12);
+}
+
+.grocery-category-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 17px;
+    font-weight: 700;
+    color: #514365;
+    list-style: none;
+}
+
+.grocery-category-header::-webkit-details-marker {
+    display: none;
+}
+
+.grocery-category-header::after {
+    content: "▸";
+    font-size: 20px;
+}
+
+.grocery-category[open] > .grocery-category-header::after {
+    content: "▾";
+}
+
+.grocery-category-count {
+    margin-left: auto;
+    font-size: 13px;
+    background: rgba(255, 255, 255, 0.65);
+    padding: 5px 10px;
+    border-radius: 20px;
+}
+
+.grocery-category-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.grocery-category-body .list-item {
+    background: rgba(255, 255, 255, 0.85);
+    border-radius: 10px;
+    margin: 0;
+    min-height: 48px;
+}

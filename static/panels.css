@@ -1,0 +1,223 @@
+/* COMPACT DASHBOARD WIDGETS */
+
+.compact-widget {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: 1px solid transparent;
+    text-align: left;
+    font-family: inherit;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.compact-widget:hover,
+.compact-widget:focus-visible {
+    border-color: var(--primary);
+}
+
+.compact-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.compact-heading h2 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.expand-icon {
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.preview-count {
+    font-size: 14px;
+    margin: 0 0 10px;
+    opacity: 0.8;
+}
+
+.preview-items {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.preview-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    min-height: 24px;
+}
+
+.preview-marker {
+    flex-shrink: 0;
+    font-size: 20px;
+}
+
+.preview-item-title {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 16px;
+}
+
+.preview-more,
+.preview-empty {
+    font-size: 14px;
+    margin: 4px 0;
+    opacity: 0.8;
+}
+
+.preview-link {
+    display: block;
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.compact-widget.todo {
+    background: var(--lavender-light);
+    color: var(--heading);
+}
+
+.compact-widget.grocery {
+    background: var(--sage);
+    color: var(--sage-text);
+}
+
+/* FULL-SCREEN APPLICATION PANELS */
+
+.widget-panel,
+.widget-panel.keyboard-open {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    margin: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    padding: 24px;
+    border: none;
+    border-radius: 0;
+    background: var(--background);
+    color: var(--text);
+    overflow-y: auto;
+}
+
+.widget-panel::backdrop {
+    background: var(--background);
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.panel-header h2 {
+    color: var(--heading);
+    font-size: 28px;
+    margin: 0;
+}
+
+.panel-close {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    min-height: 48px;
+    padding: 12px 22px;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.widget-panel > .card {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.widget-panel .list-heading h2 {
+    display: none;
+}
+
+.widget-panel .list-items {
+    max-height: none;
+    overflow: visible;
+}
+
+.widget-panel .list-item {
+    min-height: 60px;
+}
+
+.widget-panel .list-item-title {
+    font-size: 18px;
+    overflow-wrap: anywhere;
+}
+
+.widget-panel .list-form input {
+    min-height: 50px;
+    font-size: 18px;
+}
+
+.widget-panel .list-form button {
+    min-width: 50px;
+    min-height: 50px;
+}
+
+.widget-panel .virtual-keyboard {
+    position: static;
+    width: 100%;
+    max-width: 1100px;
+    margin: 20px auto 0;
+}
+
+.widget-panel .virtual-keyboard[hidden] {
+    display: none;
+}
+
+@media (max-width: 800px) {
+    .widget-panel,
+    .widget-panel.keyboard-open {
+        padding: 12px;
+    }
+
+    .panel-header h2 {
+        font-size: 22px;
+    }
+
+    .widget-panel > .card {
+        padding: 12px;
+    }
+}
+
+/* FIX KEYBOARD ALIGNMENT INSIDE PANELS */
+
+.widget-panel .virtual-keyboard {
+    position: relative;
+    inset: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    top: auto;
+    transform: none;
+    translate: none;
+    width: 100%;
+    max-width: 1100px;
+    margin: 20px auto;
+    box-sizing: border-box;
+}
+
+.widget-panel .virtual-keyboard[hidden] {
+    display: none;
+}
+

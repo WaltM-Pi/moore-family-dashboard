@@ -1,0 +1,66 @@
+.grocery-cleanup {
+    margin-top: 20px;
+    padding: 16px;
+    border-top: 2px solid #e1d8eb;
+}
+
+.grocery-cleanup h3 {
+    color: #69528f;
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.grocery-cleanup-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.clear-completed-button,
+.clear-all-button {
+    min-height: 48px;
+    padding: 12px 16px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.clear-completed-button {
+    background: #dcebdc;
+    color: #42684b;
+    border-color: #c2d9c2;
+}
+
+.clear-all-button {
+    background: #f5deda;
+    color: #a04444;
+    border-color: #e6bcb7;
+}
+
+.grocery-cleanup button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.grocery-cleanup-confirmation {
+    background: #ffffff;
+    border: 1px solid #e1d8eb;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+    color: #514365;
+}
+
+.grocery-cleanup-confirmation p {
+    margin-bottom: 12px;
+}
+
+.grocery-cleanup-confirmation button {
+    margin-right: 8px;
+}
+
+.grocery-cleanup-confirmation[hidden] {
+    display: none;
+}

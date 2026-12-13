@@ -1,0 +1,70 @@
+.meal-ai-controls {
+    background: #f1e8fa;
+    border: 1px solid #d8c5f0;
+    border-radius: 14px;
+    padding: 18px;
+    margin: 16px 0;
+    color: #69528f;
+}
+
+.meal-ai-heading h3 {
+    color: #69528f;
+    margin: 0 0 5px;
+    font-size: 22px;
+}
+
+.meal-ai-heading p {
+    margin: 0 0 15px;
+    color: #776b84;
+}
+
+.meal-ai-options {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+#ai-servings {
+    min-height: 48px;
+    min-width: 70px;
+    background: white;
+    color: #69528f;
+    border: 1px solid #d8c5f0;
+    border-radius: 8px;
+    font-size: 17px;
+    padding: 10px;
+}
+
+#generate-recipe {
+    flex: 1;
+    min-height: 48px;
+    background: #8065a7;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    padding: 12px;
+}
+
+#generate-recipe:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.meal-ai-note {
+    font-size: 13px;
+    color: #776b84;
+    margin-bottom: 0;
+}
+
+#ai-recipe-status {
+    color: #69528f;
+    font-weight: 600;
+    margin-top: 10px;
+    line-height: 1.5;
+}
+
+#ai-recipe-status:empty {
+    display: none;
+}

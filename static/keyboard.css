@@ -1,0 +1,111 @@
+/* ========================================
+   VIRTUAL KEYBOARD
+   ======================================== */
+
+.virtual-keyboard {
+    position: fixed;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(850px, 96vw);
+    background: #f3f0f8;
+    border: 1px solid #d8c5f0;
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: 0 8px 35px rgba(0, 0, 0, 0.25);
+    z-index: 9999;
+}
+
+.virtual-keyboard[hidden] {
+    display: none;
+}
+
+.keyboard-row {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 5px;
+}
+
+.keyboard-row:last-child {
+    margin-bottom: 0;
+}
+
+.keyboard-key {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    background: #ffffff;
+    color: #514365;
+    border: 1px solid #e1d8eb;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: 500;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+}
+
+.keyboard-key:active {
+    background: #d8c5f0;
+}
+
+.keyboard-key.special {
+    background: #e4d8f2;
+    font-size: 14px;
+    flex: 1.5;
+}
+
+.keyboard-key.space {
+    flex: 5;
+}
+
+.keyboard-key.active {
+    background: #8065a7;
+    color: white;
+}
+
+.keyboard-key.done {
+    background: #8065a7;
+    color: white;
+    flex: 2;
+}
+
+body.keyboard-open {
+    padding-bottom: 320px;
+}
+
+/* Keyboard inside the calendar dialog */
+
+#event-modal.keyboard-open {
+    width: min(850px, 94vw);
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+#event-modal .virtual-keyboard {
+    position: static;
+    transform: none;
+    width: 100%;
+    margin-top: 20px;
+    box-shadow: none;
+}
+
+@media (max-width: 600px) {
+    .keyboard-key {
+        height: 42px;
+        font-size: 14px;
+    }
+
+    .keyboard-key.special {
+        font-size: 11px;
+    }
+
+    .keyboard-row {
+        gap: 3px;
+    }
+
+    .virtual-keyboard {
+        padding: 6px;
+    }
+}
