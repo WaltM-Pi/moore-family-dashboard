@@ -2,7 +2,7 @@ from atlas_engine import respond
 from atlas_cloud import cloud_respond
 
 
-def assistant_respond(message, connection_factory):
+def assistant_respond(message, connection_factory, history=None):
 
     local = respond(message, connection_factory)
 
@@ -11,7 +11,8 @@ def assistant_respond(message, connection_factory):
 
     cloud = cloud_respond(
         message,
-        connection_factory
+        connection_factory,
+        history=history
     )
 
     command = cloud.get("command", "")

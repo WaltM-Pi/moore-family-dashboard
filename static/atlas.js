@@ -104,6 +104,7 @@
         "[data-question]"
     );
 
+    let conversation = [];
     let busy = false;
     let activeRequest = null;
     let requestVersion = 0;
@@ -281,7 +282,10 @@
 
                     signal: controller.signal,
 
-                    body: JSON.stringify({message})
+                    body: JSON.stringify({
+                        message,
+                        history: conversation.slice(-10)
+                    })
                 }
             );
 
@@ -319,6 +323,16 @@
                 result.ai_requests > 0
                     ? "Atlas · Cloud AI"
                     : "Atlas · Local";
+
+            conversation.push(
+                {role: "user", content: message},
+                {
+                    role: "assistant",
+                    content: result.reply.slice(0, 3000)
+                }
+            );
+
+            conversation = conversation.slice(-10);
 
             if (result.action) {
                 await executeAction(
@@ -376,6 +390,7 @@
 
         activeRequest = null;
 
+        conversation = [];
         messages.replaceChildren();
 
         input.value = "";
