@@ -1,0 +1,20 @@
+[Unit]
+Description=Moore Family Hub Data Backup
+
+[Service]
+Type=oneshot
+User=walttm
+Group=walttm
+WorkingDirectory=/home/walttm/moore-family-dashboard
+
+ExecStart=/home/walttm/moore-family-dashboard/.venv/bin/python3 /home/walttm/moore-family-dashboard/tools/backup_family_hub.py
+
+Environment=PYTHONUNBUFFERED=1
+
+Nice=10
+IOSchedulingClass=idle
+NoNewPrivileges=true
+UMask=0077
+
+StandardOutput=journal
+StandardError=journal

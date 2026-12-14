@@ -1,0 +1,10 @@
+[Unit]
+Description=Daily Moore Family Hub Backup
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+Persistent=true
+Unit=moore-family-backup.service
+
+[Install]
+WantedBy=timers.target

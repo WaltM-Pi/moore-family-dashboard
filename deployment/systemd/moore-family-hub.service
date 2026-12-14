@@ -1,0 +1,30 @@
+[Unit]
+Description=Moore Family Hub
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=walttm
+Group=walttm
+WorkingDirectory=/home/walttm/moore-family-dashboard
+
+Environment=PYTHONUNBUFFERED=1
+Environment=FAMILY_HUB_HOST=0.0.0.0
+Environment=FAMILY_HUB_PORT=5000
+
+ExecStart=/home/walttm/moore-family-dashboard/.venv/bin/python3 /home/walttm/moore-family-dashboard/production.py
+
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=30
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=moore-family-hub
+
+NoNewPrivileges=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
