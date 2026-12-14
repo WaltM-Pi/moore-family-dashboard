@@ -1159,6 +1159,18 @@ app.register_blueprint(
 )
 
 
+
+# ========================================
+# ATLAS FAMILY ASSISTANT
+# ========================================
+
+from atlas_api import create_atlas_blueprint
+
+app.register_blueprint(
+    create_atlas_blueprint(get_db_connection)
+)
+
+
 if __name__ == "__main__":
     init_db()
     init_recipe_book()
