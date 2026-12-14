@@ -34,7 +34,7 @@
 
         <div class="atlas-mode">
             <span class="atlas-status-dot"></span>
-            Local intelligence · No AI charges
+            Hybrid intelligence · Local + AI
         </div>
 
         <div id="atlas-messages"
@@ -83,7 +83,7 @@
         </form>
 
         <div class="atlas-footer">
-            Private family assistant · Local mode
+            Cloud AI may incur API charges
         </div>
     `;
 
@@ -263,7 +263,7 @@
 
         const timeout = setTimeout(
             () => controller.abort(),
-            15000
+            45000
         );
 
         try {
@@ -306,7 +306,19 @@
 
             pending.remove();
 
-            addMessage("assistant", result.reply);
+            const bubble = addMessage(
+                "assistant",
+                result.reply
+            );
+
+            const label = bubble.querySelector(
+                ".atlas-message-label"
+            );
+
+            label.textContent =
+                result.ai_requests > 0
+                    ? "Atlas · Cloud AI"
+                    : "Atlas · Local";
 
             if (result.action) {
                 await executeAction(

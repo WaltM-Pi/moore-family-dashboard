@@ -1165,9 +1165,13 @@ app.register_blueprint(
 # ========================================
 
 from atlas_api import create_atlas_blueprint
+from atlas_assistant import assistant_respond
 
 app.register_blueprint(
-    create_atlas_blueprint(get_db_connection)
+    create_atlas_blueprint(
+        get_db_connection,
+        responder=assistant_respond
+    )
 )
 
 

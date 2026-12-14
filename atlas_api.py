@@ -6,7 +6,7 @@ from flask import Blueprint, request, jsonify
 from atlas_engine import respond
 
 
-def create_atlas_blueprint(connection_factory):
+def create_atlas_blueprint(connection_factory, responder=respond):
 
     api = Blueprint("atlas_api", __name__)
 
@@ -23,7 +23,7 @@ def create_atlas_blueprint(connection_factory):
 
         try:
 
-            result = respond(
+            result = responder(
                 data.get("message"),
                 connection_factory
             )
