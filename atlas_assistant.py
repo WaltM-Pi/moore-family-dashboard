@@ -2,6 +2,11 @@ from atlas_engine import respond
 from atlas_cloud import cloud_respond
 from eva_household import household_reply
 
+from eva_actions import (
+    requires_cloud,
+    validate_actions
+)
+
 
 def assistant_respond(message, connection_factory, history=None):
 
@@ -16,16 +21,77 @@ def assistant_respond(message, connection_factory, history=None):
 
             return household
 
-    local = respond(message, connection_factory)
+    if not isinstance(message, str):
+        raise ValueError("Invalid message")
 
-    if local["intent"] != "unknown":
-        return local
+    if not message.strip():
+        raise ValueError("Message cannot be empty")
+
+    if len(message) > 1000:
+        raise ValueError("Message is too long")
+
+    if not requires_cloud(message):
+
+        local = respond(
+            message,
+            connection_factory
+        )
+
+        if local["intent"] != "unknown":
+            return local
 
     cloud = cloud_respond(
         message,
         connection_factory,
         history=history
     )
+
+    try:
+
+        actions = validate_actions(
+            cloud.get("actions", [])
+        )
+
+    except ValueError:
+
+        return {
+            "reply": (
+                "I couldn't safely validate all of "
+                "those requested changes. "
+                "Nothing has been saved."
+            ),
+            "source": "cloud",
+            "intent": "unsupported",
+            "ai_requests": cloud["ai_requests"]
+        }
+
+    if actions:
+
+        result = {
+            "reply": cloud.get("reply") or (
+                f"I have {len(actions)} changes "
+                "ready for review."
+            ),
+            "source": "cloud",
+            "intent": "action" if len(actions) == 1
+                else "batch_action",
+            "ai_requests": cloud["ai_requests"],
+            "actions": actions
+        }
+
+        if len(actions) == 1:
+
+            result["action"] = actions[0]
+
+        else:
+
+            result["reply"] += (
+                "\\n\\nThese changes have not been saved. "
+                "Multiple-action approval requires "
+                "the upgraded EVA interface."
+            )
+
+        return result
 
     command = cloud.get("command", "")
 
