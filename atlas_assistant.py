@@ -1,8 +1,20 @@
 from atlas_engine import respond
 from atlas_cloud import cloud_respond
+from eva_household import household_reply
 
 
 def assistant_respond(message, connection_factory, history=None):
+
+    if isinstance(message, str) and len(message) <= 3000:
+
+        household = household_reply(
+            message,
+            connection_factory
+        )
+
+        if household is not None:
+
+            return household
 
     local = respond(message, connection_factory)
 
