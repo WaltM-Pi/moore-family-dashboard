@@ -12,6 +12,15 @@ from zoneinfo import ZoneInfo
 
 from calendar_engine import expand_calendar
 
+from datetime import timedelta
+
+from household_chores import get_current_chores
+
+from notification_reminders import (
+    calendar_reminders,
+    chore_reminders
+)
+
 from notification_preferences import (
     get_preferences,
     notification_allowed
@@ -55,52 +64,73 @@ def get_reminders(now):
 
     now = now.astimezone(TIMEZONE)
 
-    if now.hour < REMINDER_HOUR:
-        return []
-
     today = now.date()
 
     with closing(sqlite3.connect(
-        CALENDAR_DB.as_uri() + "?mode=ro",
-        uri=True
+        CALENDAR_DB, timeout=10
     )) as db:
 
         db.row_factory = sqlite3.Row
 
+        db.execute("PRAGMA foreign_keys = ON")
+
+        db.execute("BEGIN IMMEDIATE")
+
         events = expand_calendar(
-            db, today, today
+            db,
+            today,
+            today + timedelta(days=1)
         )
 
-    reminders = []
+        chores = get_current_chores(db, today)
 
-    for event in events:
+        db.commit()
 
-        if event.get("read_only"):
-            continue
+    return (
+        calendar_reminders(events, now)
+        + chore_reminders(chores, now)
+    )
 
-        category = event.get("category")
 
-        if category not in ("Birthday", "Anniversary"):
-            continue
+def chore_still_eligible(reminder):
 
-        title = (
-            "Birthday reminder"
-            if category == "Birthday"
-            else "Anniversary reminder"
-        )
+    occurrence_id = reminder.get("occurrence_id")
 
-        reminders.append({
-            "category": "milestones",
-            "key": (
-                f'{category}:{event["id"]}:{today}'
-            ),
-            "title": title,
-            "body": event.get(
-                "display_title", event["title"]
-            )
-        })
+    if occurrence_id is None:
+        return True
 
-    return reminders
+    with closing(sqlite3.connect(
+        CALENDAR_DB.as_uri() + "?mode=ro",
+        uri=True,
+        timeout=10
+    )) as db:
+
+        db.row_factory = sqlite3.Row
+
+        item = db.execute("""
+            SELECT o.*, t.enabled
+            FROM household_chore_occurrences o
+            JOIN household_chore_templates t
+                ON t.id = o.template_id
+            WHERE o.id = ?
+        """, (occurrence_id,)).fetchone()
+
+    if item is None or not item["enabled"]:
+        return False
+
+    if item["status"] != "pending":
+        return False
+
+    effective_date = (
+        item["rescheduled_date"] or item["due_date"]
+    )
+
+    return (
+        effective_date == reminder["effective_date"]
+        and item["reminder_time"] == reminder["reminder_time"]
+        and effective_date ==
+            datetime.now(TIMEZONE).date().isoformat()
+    )
 
 
 def get_devices():
@@ -208,6 +238,9 @@ def run(dry_run=True):
                 datetime.now(TIMEZONE)
             ):
 
+                continue
+
+            if not chore_still_eligible(reminder):
                 continue
 
             if not claim_reminder(

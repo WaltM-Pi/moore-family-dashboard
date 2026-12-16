@@ -241,13 +241,32 @@ class NotificationSchedulerTests(unittest.TestCase):
 
             self.assertEqual(row["status"], "failed")
 
-    def test_unrelated_events_ignored(self):
+    def test_all_day_appointment_reminder(self):
 
         self.add_event(category="Appointment")
 
+        reminders = scheduler.get_reminders(
+            self.now()
+        )
+
+        self.assertEqual(len(reminders), 1)
+
+        reminder = reminders[0]
+
         self.assertEqual(
-            scheduler.get_reminders(self.now()),
-            []
+            reminder["category"], "calendar"
+        )
+
+        self.assertEqual(
+            reminder["title"], "Today's calendar"
+        )
+
+        self.assertTrue(
+            reminder["key"].endswith(":all-day")
+        )
+
+        self.assertEqual(
+            reminder["body"], "Test birthday"
         )
 
 
