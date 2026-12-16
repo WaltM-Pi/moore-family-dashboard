@@ -1,0 +1,141 @@
+.today-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.today-weather-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 16px;
+    opacity: 0.9;
+}
+
+.today-weather-details span {
+    font-size: 12px;
+    letter-spacing: 0;
+}
+
+.weather-summary h2 {
+    font-size: 42px;
+    font-weight: 700;
+    letter-spacing: -1.8px;
+    margin: 8px 0 0;
+}
+
+.today-event {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 62px;
+
+    background: var(--surface);
+    border-left: 3px solid var(--accent);
+    border-bottom: 1px solid var(--border);
+    padding: 12px;
+}
+
+.today-event-time {
+    font-size: 12px;
+    font-weight: 650;
+    min-width: 64px;
+    color: var(--muted);
+}
+
+.today-event-detail {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 2px;
+    overflow-wrap: anywhere;
+}
+
+.today-event-detail strong {
+    font-size: 15px;
+}
+
+.today-event-detail .muted {
+    margin: 0;
+    font-size: 12px;
+}
+
+.today-progress {
+    height: 4px;
+    background: var(--border);
+    overflow: hidden;
+    margin: 2px 0 8px;
+}
+
+.today-progress > div {
+    height: 100%;
+    background: var(--accent);
+    transition: width 150ms ease;
+}
+
+.today-task {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+
+    margin: 0;
+    padding: 8px 0;
+
+    font-size: 15px;
+    font-weight: 500;
+
+    border-bottom: 1px solid var(--border);
+}
+
+.today-task input {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+}
+
+.today-task.completed span {
+    color: var(--muted);
+    text-decoration: line-through;
+}
+
+.today-meal-title {
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+    overflow-wrap: anywhere;
+}
+
+.today-action {
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 8px 0;
+    margin-top: 2px;
+
+    border: none;
+    background: transparent;
+    color: var(--text);
+
+    font-size: 13px;
+    font-weight: 650;
+    text-align: left;
+}
+
+.today-action::after {
+    content: " \2192";
+}
+
+.today-action:hover {
+    text-decoration: underline;
+}
+
+:root[data-theme="dark"] .today-progress > div {
+    background: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .today-progress > div {
+        transition: none;
+    }
+}
