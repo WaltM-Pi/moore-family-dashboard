@@ -76,4 +76,81 @@ def create_atlas_blueprint(connection_factory, responder=respond):
 
         return response
 
+    @api.post("/api/atlas/execute")
+    def execute_eva_actions():
+
+        from contextlib import closing
+        from eva_execution import execute_batch
+
+        if not request.is_json:
+
+            return jsonify(
+                error="JSON required"
+            ), 415
+
+        if (
+            request.content_length is None
+            or request.content_length > 65536
+        ):
+
+            return jsonify(
+                error="Invalid request size"
+            ), 413
+
+        # Same-origin browser requests only.
+
+        origin = request.headers.get("Origin")
+
+        trusted = {
+            "https://raspberrypi.taildf0808.ts.net",
+            "http://raspberrypi.local:5000"
+        }
+
+        if origin not in trusted:
+
+            return jsonify(
+                error="Untrusted origin"
+            ), 403
+
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+
+            return jsonify(
+                error="Invalid execution request"
+            ), 400
+
+        if data.get("confirmed") is not True:
+
+            return jsonify(
+                error="Explicit confirmation required"
+            ), 400
+
+        try:
+
+            with closing(connection_factory()) as conn:
+
+                conn.execute("BEGIN IMMEDIATE")
+
+                result = execute_batch(
+                    conn,
+                    data.get("execution_id"),
+                    data.get("actions")
+                )
+
+                conn.commit()
+
+        except (ValueError, LookupError) as error:
+
+            return jsonify(
+                error=str(error),
+                success=False
+            ), 400
+
+        response = jsonify(result)
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return response
+
     return api
