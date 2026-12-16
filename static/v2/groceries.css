@@ -1,0 +1,329 @@
+
+/* MOORE FAMILY HUB V2 — GROCERIES */
+
+.gv-progress {
+    padding: 20px;
+    margin: 18px 0;
+    background: var(--accent);
+    color: var(--accent-text);
+    border-radius: 4px;
+}
+
+.gv-eyebrow {
+    margin: 0 0 12px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+}
+
+.gv-progress-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-size: 23px;
+}
+
+.gv-track {
+    height: 7px;
+    margin: 16px 0;
+    background: color-mix(
+        in srgb,
+        var(--accent-text) 25%,
+        transparent
+    );
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#gv-progress-bar {
+    height: 100%;
+    width: 0;
+    background: var(--accent-text);
+    border-radius: 10px;
+    transition: width 180ms ease;
+}
+
+#gv-remaining {
+    margin: 0;
+    font-size: 13px;
+}
+
+.gv-add {
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+}
+
+.gv-add label,
+#gv-editor label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.gv-add-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.gv-quantity-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.gv-add input,
+.gv-add select,
+#gv-editor input,
+#gv-editor select {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+}
+
+.gv-quantity-fields input,
+.gv-quantity-fields select,
+#gv-editor label select {
+    margin-top: 6px;
+}
+
+.gv-stepper {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 34px;
+    gap: 3px;
+    margin-top: 6px;
+}
+
+.gv-stepper input {
+    margin: 0;
+    padding: 4px;
+    text-align: center;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.gv-stepper input::-webkit-inner-spin-button,
+.gv-stepper input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+.gv-stepper button,
+.gv-primary,
+.gv-secondary,
+.gv-danger,
+.gv-more {
+    min-height: 44px;
+    padding: 9px 13px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.gv-stepper button {
+    padding: 0;
+    font-size: 20px;
+}
+
+.gv-primary {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+}
+
+.gv-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.gv-filters {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.gv-filters button {
+    min-height: 44px;
+    padding: 6px;
+    border: none;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.gv-filters button[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.gv-category {
+    margin: 20px 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--surface);
+}
+
+.gv-category-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    background: var(--background);
+}
+
+.gv-category-heading h2 {
+    font-size: 15px;
+    margin: 0;
+}
+
+.gv-category-heading span {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.gv-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 10px 14px;
+    border-top: 1px solid var(--border);
+}
+
+.gv-item > input {
+    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
+    margin: 0;
+    accent-color: var(--accent);
+}
+
+.gv-item-info {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.gv-item-info strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.gv-item-info small {
+    display: block;
+    margin-top: 4px;
+}
+
+.gv-purchased .gv-item-info strong {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.gv-more {
+    width: 44px;
+    flex-shrink: 0;
+    padding: 0;
+    border-color: transparent;
+    font-size: 24px;
+}
+
+.gv-empty {
+    margin-top: 18px;
+    padding: 25px 18px;
+    text-align: center;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+}
+
+.gv-empty h2 {
+    font-size: 18px;
+}
+
+.gv-empty p {
+    line-height: 1.6;
+}
+
+#gv-editor {
+    padding: 18px;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 4px;
+    scroll-margin-top: 12px;
+}
+
+#gv-editor > button,
+#gv-editor section > button {
+    display: block;
+    width: 100%;
+    margin: 10px 0;
+}
+
+#gv-editor > label {
+    margin-top: 18px;
+}
+
+.gv-eva,
+.gv-removal {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.gv-danger {
+    color: #dc5555;
+    background: transparent;
+}
+
+#gv-status,
+.gv-sync {
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    color: var(--muted);
+}
+
+#gv-status:empty {
+    display: none;
+}
+
+#gv-status.gv-error {
+    color: #dc5555;
+}
+
+.gv-sync {
+    text-align: center;
+    padding: 10px 0;
+}
+
+[data-page="groceries"] button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
