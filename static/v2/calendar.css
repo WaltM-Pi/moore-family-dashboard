@@ -1,0 +1,329 @@
+.cal-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.cal-primary,
+.cal-secondary,
+.cal-danger,
+.cal-toolbar button,
+.cal-controls button {
+    min-height: 44px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.cal-primary {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: var(--accent-text, white);
+}
+
+.cal-secondary,
+.cal-toolbar button,
+.cal-controls button {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+}
+
+.cal-danger {
+    border: 1px solid #b91c1c;
+    background: var(--surface);
+    color: #b91c1c;
+}
+
+:root[data-theme="dark"] .cal-danger {
+    color: #fca5a5;
+    border-color: #fca5a5;
+}
+
+.cal-toolbar {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+    margin: 24px 0 16px;
+}
+
+.cal-toolbar h2 {
+    text-align: center;
+    margin: 0;
+    font-size: 19px;
+}
+
+.cal-toolbar button {
+    font-size: 25px;
+    line-height: 1;
+    padding: 8px;
+}
+
+.cal-weekdays,
+.cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.cal-weekdays {
+    margin-bottom: 8px;
+}
+
+.cal-weekdays span {
+    color: var(--muted);
+    font-size: 11px;
+    text-align: center;
+    font-weight: 650;
+}
+
+.cal-day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+
+    min-width: 0;
+    min-height: 49px;
+    padding: 6px 0;
+
+    border: 1px solid transparent;
+    border-radius: 4px;
+
+    background: transparent;
+    color: var(--text);
+}
+
+.cal-day-number {
+    font-size: 15px;
+    font-weight: 550;
+}
+
+.cal-day.current-day {
+    border-color: var(--muted);
+}
+
+.cal-day.current-day .cal-day-number {
+    font-weight: 800;
+}
+
+.cal-day.selected {
+    background: var(--accent);
+    color: var(--accent-text, white);
+    border-color: var(--accent);
+}
+
+.cal-dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 7px;
+}
+
+.cal-dot {
+    display: block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+}
+
+.cal-day.selected .cal-dot {
+    background: var(--accent-text, white) !important;
+}
+
+.cal-more {
+    font-size: 9px;
+    line-height: 1;
+}
+
+.cal-controls {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 16px 0;
+}
+
+#cal-agenda {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.cal-event {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    width: 100%;
+    min-height: 72px;
+    text-align: left;
+    padding: 12px;
+
+    border: 0;
+    border-left: 3px solid var(--accent);
+    border-bottom: 1px solid var(--border);
+
+    background: var(--surface);
+    color: var(--text);
+}
+
+.cal-event-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.cal-event-info strong {
+    font-size: 15px;
+}
+
+.cal-event-info .muted {
+    font-size: 12px;
+    margin: 0;
+}
+
+#cal-editor {
+    padding: 16px;
+    margin: 20px 0;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+
+#cal-editor input:not([type="checkbox"]),
+#cal-editor select {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px;
+
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    background: var(--background);
+    color: var(--text);
+
+    font-size: 16px;
+}
+
+#cal-editor > button {
+    display: block;
+    width: 100%;
+    margin-top: 10px;
+}
+
+.cal-form-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.cal-form-actions button {
+    flex: 1;
+}
+
+.cal-check {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+}
+
+.cal-check input {
+    width: 22px;
+    height: 22px;
+    accent-color: var(--accent);
+}
+
+.cal-error {
+    color: #b91c1c;
+    font-size: 14px;
+}
+
+:root[data-theme="dark"] .cal-error {
+    color: #fca5a5;
+}
+
+#cal-status:empty,
+.cal-error:empty {
+    display: none;
+}
+
+[data-page="calendar"] button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+/* ALL-DAY EVENT SWITCH */
+
+.cal-all-day {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 64px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.cal-all-day span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.cal-all-day small {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+#cal-all-day {
+    appearance: none;
+    -webkit-appearance: none;
+    position: relative;
+    width: 48px;
+    height: 28px;
+    flex-shrink: 0;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: #94a3b8;
+    cursor: pointer;
+    transition: background 150ms ease;
+}
+
+#cal-all-day::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 20px;
+    height: 20px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 150ms ease;
+}
+
+#cal-all-day:checked {
+    background: var(--accent);
+}
+
+#cal-all-day:checked::before {
+    transform: translateX(20px);
+    background: var(--accent-text, white);
+}
+
+#cal-all-day:focus-visible {
+    outline: 2px solid var(--muted);
+    outline-offset: 3px;
+}
