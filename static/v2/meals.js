@@ -138,6 +138,8 @@
                       class="muted"></span>
             </div>
 
+            <section id="mv-editor" hidden></section>
+
             <div id="mv-days"></div>
 
             <section class="overview-section">
@@ -176,6 +178,349 @@
     const days = find("#mv-days");
     const featured = find("#mv-featured");
     const status = find("#mv-status");
+    const editor = find("#mv-editor");
+
+    let editingDate = null;
+
+    function closeMealEditor() {
+        editingDate = null;
+        editor.hidden = true;
+        editor.replaceChildren();
+    }
+
+    function discardEditor() {
+
+        if (editor.hidden) return true;
+
+        if (!window.confirm("Discard unsaved meal changes?")) {
+            return false;
+        }
+
+        closeMealEditor();
+        return true;
+    }
+
+    function openMealEditor(date, meal) {
+
+        if (busy || loading) return;
+
+        if (!discardEditor()) return;
+
+        editingDate = date;
+
+        editor.innerHTML = `
+            <p id="mv-editor-date"
+               class="mv-editor-date"></p>
+
+            <h2 id="mv-editor-heading"></h2>
+
+            <form id="mv-meal-form">
+
+                <label for="mv-meal-title">Meal name</label>
+
+                <input id="mv-meal-title"
+                       maxlength="200"
+                       autocomplete="off"
+                       placeholder="What are we having?"
+                       required>
+
+                <h3>Ingredients</h3>
+
+                <div id="mv-ingredient-fields"></div>
+
+                <button type="button"
+                        id="mv-add-ingredient"
+                        class="mv-secondary">
+                    + Add ingredient
+                </button>
+
+                <p id="mv-editor-error"
+                   class="mv-error"
+                   role="alert"></p>
+
+                <div class="mv-editor-actions">
+
+                    <button type="button"
+                            id="mv-cancel-editor"
+                            class="mv-secondary">
+                        Cancel
+                    </button>
+
+                    <button type="submit"
+                            class="mv-primary">
+                        Save dinner
+                    </button>
+
+                </div>
+
+                <button type="button"
+                        id="mv-delete-meal"
+                        class="mv-danger">
+                    Delete meal
+                </button>
+
+                <div id="mv-delete-confirmation" hidden>
+
+                    <p>
+                        Permanently remove this meal?
+                        Grocery requirements will be reconciled.
+                    </p>
+
+                    <button type="button"
+                            id="mv-confirm-delete"
+                            class="mv-danger">
+                        Confirm deletion
+                    </button>
+
+                    <button type="button"
+                            id="mv-cancel-delete"
+                            class="mv-secondary">
+                        Keep meal
+                    </button>
+
+                </div>
+
+            </form>
+        `;
+
+        find("#mv-editor-date").textContent =
+            formatDate(date, {
+                weekday: "long",
+                month: "long",
+                day: "numeric"
+            }).toUpperCase();
+
+        find("#mv-editor-heading").textContent =
+            meal ? "Edit dinner" : "Plan dinner";
+
+        find("#mv-meal-title").value =
+            meal?.title || "";
+
+        find("#mv-delete-meal").hidden = !meal;
+
+        const fields = find("#mv-ingredient-fields");
+        const errorBox = find("#mv-editor-error");
+
+        function addIngredient(name = "", quantity = "") {
+
+            if (fields.children.length >= 100) {
+                errorBox.textContent =
+                    "Maximum 100 ingredients per meal.";
+                return;
+            }
+
+            const row = el(
+                "div", "", "mv-ingredient-field"
+            );
+
+            const nameInput = document.createElement("input");
+
+            nameInput.className = "mv-ingredient-name";
+            nameInput.placeholder = "Ingredient";
+            nameInput.maxLength = 150;
+            nameInput.value = name;
+
+            nameInput.setAttribute(
+                "aria-label", "Ingredient name"
+            );
+
+            const quantityInput =
+                document.createElement("input");
+
+            quantityInput.className =
+                "mv-ingredient-quantity";
+
+            quantityInput.placeholder = "Quantity";
+            quantityInput.maxLength = 49;
+            quantityInput.value = quantity;
+
+            quantityInput.setAttribute(
+                "aria-label", "Ingredient quantity"
+            );
+
+            const remove = button(
+                "×",
+                () => row.remove(),
+                "mv-remove-ingredient"
+            );
+
+            remove.setAttribute(
+                "aria-label", "Remove ingredient"
+            );
+
+            row.append(
+                nameInput,
+                quantityInput,
+                remove
+            );
+
+            fields.appendChild(row);
+        }
+
+        for (const ingredient of meal?.ingredients || []) {
+
+            addIngredient(
+                ingredient.name,
+                ingredient.quantity || ""
+            );
+        }
+
+        if (!fields.children.length) {
+            addIngredient();
+        }
+
+        find("#mv-add-ingredient").onclick =
+            () => addIngredient();
+
+        find("#mv-cancel-editor").onclick =
+            discardEditor;
+
+        find("#mv-meal-form").onsubmit =
+            async event => {
+
+                event.preventDefault();
+
+                if (busy) return;
+
+                errorBox.textContent = "";
+
+                const title =
+                    find("#mv-meal-title").value.trim();
+
+                if (!title) {
+                    errorBox.textContent =
+                        "Enter a meal name.";
+                    return;
+                }
+
+                const ingredients = [
+                    ...fields.children
+                ].map(row => ({
+
+                    name: row.querySelector(
+                        ".mv-ingredient-name"
+                    ).value.trim(),
+
+                    quantity: row.querySelector(
+                        ".mv-ingredient-quantity"
+                    ).value.trim()
+                }));
+
+                if (ingredients.some(
+                    item => !item.name && item.quantity
+                )) {
+
+                    errorBox.textContent =
+                        "Enter a name for every ingredient with a quantity.";
+
+                    return;
+                }
+
+                const targetDate = editingDate;
+
+                setBusy(true);
+
+                try {
+
+                    await request(
+                        `/api/meals/${targetDate}`,
+                        {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+                            body: JSON.stringify({
+                                title,
+                                ingredients:
+                                    ingredients.filter(
+                                        item => item.name
+                                    )
+                            })
+                        }
+                    );
+
+                    expanded.add(targetDate);
+
+                    closeMealEditor();
+
+                    await loadWeek();
+
+                    status.textContent =
+                        "Dinner saved. Grocery requirements synchronized.";
+
+                } catch (error) {
+
+                    errorBox.textContent =
+                        error.message;
+
+                } finally {
+
+                    setBusy(false);
+                }
+            };
+
+        find("#mv-delete-meal").onclick = () => {
+
+            if (busy) return;
+
+            find("#mv-delete-confirmation").hidden =
+                false;
+
+            find("#mv-delete-meal").hidden = true;
+        };
+
+        find("#mv-cancel-delete").onclick = () => {
+
+            find("#mv-delete-confirmation").hidden =
+                true;
+
+            find("#mv-delete-meal").hidden = false;
+        };
+
+        find("#mv-confirm-delete").onclick =
+            async () => {
+
+                if (busy || !editingDate) return;
+
+                const targetDate = editingDate;
+
+                setBusy(true);
+
+                try {
+
+                    await request(
+                        `/api/meals/${targetDate}`,
+                        { method: "DELETE" }
+                    );
+
+                    expanded.delete(targetDate);
+
+                    closeMealEditor();
+
+                    await loadWeek();
+
+                    status.textContent =
+                        "Meal deleted. Grocery requirements synchronized.";
+
+                } catch (error) {
+
+                    errorBox.textContent =
+                        error.message;
+
+                } finally {
+
+                    setBusy(false);
+                }
+            };
+
+        editor.hidden = false;
+
+        editor.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
 
     function setBusy(value) {
 
@@ -350,9 +695,11 @@
                 if (!meal) {
 
                     details.appendChild(
-                        el("p",
-                            "Meal creation is coming in the next stage.",
-                            "muted")
+                        button(
+                            "+ Plan dinner",
+                            () => openMealEditor(date, null),
+                            "mv-primary"
+                        )
                     );
 
                 } else {
@@ -484,6 +831,17 @@
                     }
                 }
 
+                if (meal) {
+
+                    details.appendChild(
+                        button(
+                            "Edit dinner",
+                            () => openMealEditor(date, meal),
+                            "mv-secondary"
+                        )
+                    );
+                }
+
                 card.appendChild(details);
             }
 
@@ -539,7 +897,7 @@
 
     function changeWeek(offset) {
 
-        if (busy) return;
+        if (busy || !discardEditor()) return;
 
         start = shiftDate(start, offset * 7);
 
@@ -553,6 +911,8 @@
     find("#mv-current").onclick = () => {
 
         if (busy) return;
+
+        if (!discardEditor()) return;
 
         start = weekStart(todayKey());
         expanded.clear();
@@ -613,6 +973,9 @@
             control.onclick = () => {
 
                 if (busy) return;
+
+                if (control.dataset.mealView !== activeView &&
+                    !discardEditor()) return;
 
                 activeView = control.dataset.mealView;
 

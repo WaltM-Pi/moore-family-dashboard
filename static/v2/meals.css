@@ -256,3 +256,130 @@
     opacity: 0.6;
     cursor: default;
 }
+
+/* V2 MEAL EDITOR */
+
+#mv-editor {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 16px;
+    margin: 20px 0;
+    scroll-margin-top: 12px;
+}
+
+.mv-editor-date {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 0.8px;
+    margin: 0 0 8px;
+}
+
+#mv-editor-heading {
+    font-size: 24px;
+    letter-spacing: -0.6px;
+}
+
+#mv-editor input {
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 16px;
+}
+
+#mv-editor h3 {
+    font-size: 15px;
+    margin: 24px 0 12px;
+}
+
+.mv-ingredient-field {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.5fr)
+        minmax(0, 1fr)
+        38px;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.mv-ingredient-field input {
+    padding: 8px !important;
+}
+
+.mv-remove-ingredient {
+    min-height: 44px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: #b91c1c;
+    font-size: 22px;
+}
+
+#mv-add-ingredient {
+    width: 100%;
+    margin-top: 6px;
+}
+
+.mv-editor-actions {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.mv-danger {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid #b91c1c;
+    border-radius: 4px;
+    background: transparent;
+    color: #b91c1c;
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 12px;
+}
+
+#mv-delete-confirmation {
+    margin-top: 18px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+#mv-delete-confirmation p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+#mv-delete-confirmation button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+.mv-error {
+    color: #b91c1c;
+    font-size: 13px;
+}
+
+.mv-error:empty {
+    display: none;
+}
+
+:root[data-theme="dark"] .mv-danger,
+:root[data-theme="dark"] .mv-remove-ingredient,
+:root[data-theme="dark"] .mv-error {
+    color: #fca5a5;
+}
+
+:root[data-theme="dark"] .mv-danger {
+    border-color: #fca5a5;
+}
+
