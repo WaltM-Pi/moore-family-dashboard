@@ -32,6 +32,191 @@
     let version = 0;
     let loaded = false;
     let offline = true;
+    let flushingQueue = false;
+
+    const queue = window.groceryQueueV2;
+
+    function pendingEntries() {
+
+        try {
+            return queue.read();
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function displayedCompleted(item) {
+
+        try {
+            return queue.displayCompleted(item);
+        } catch (error) {
+            return completed(item);
+        }
+    }
+
+    function queueStatus() {
+
+        const entries = pendingEntries();
+
+        const pending = entries.filter(
+            entry => !entry.conflict
+        );
+
+        const conflicts = entries.filter(
+            entry => entry.conflict
+        );
+
+        const area = find("#gv-pending");
+
+        area.replaceChildren();
+
+        if (pending.length) {
+
+            area.appendChild(
+                el("p",
+                    `${pending.length} purchase change(s) awaiting synchronization.`
+                )
+            );
+        }
+
+        for (const entry of conflicts) {
+
+            const row = el(
+                "section", "", "gv-conflict"
+            );
+
+            row.append(
+                el("strong", entry.title),
+                el("p",
+                    entry.reason ||
+                    "This item changed on another device."
+                ),
+                el("p",
+                    entry.completed
+                        ? "Your offline request: mark purchased."
+                        : "Your offline request: mark not purchased."
+                ),
+                button(
+                    "Discard offline change",
+                    async () => {
+
+                        if (busy || flushingQueue) return;
+
+                        try {
+                            queue.remove(entry.id);
+                            render();
+
+                            if (!offline) {
+                                await load({quiet: true});
+                            }
+                        } catch (error) {
+                            status(error.message, true);
+                        }
+                    }
+                )
+            );
+
+            area.appendChild(row);
+        }
+
+        area.hidden = entries.length === 0;
+    }
+
+    async function flushQueue() {
+
+        if (
+            offline ||
+            busy ||
+            flushingQueue ||
+            editing !== null
+        ) return;
+
+        if (!pendingEntries().some(
+            entry => !entry.conflict
+        )) return;
+
+        flushingQueue = true;
+
+        ++version;
+        lock(true);
+
+        try {
+
+            for (const entry of pendingEntries()) {
+
+                if (entry.conflict) continue;
+
+                let response;
+
+                try {
+
+                    response = await fetch(
+                        `${API}/${entry.id}`,
+                        {
+                            method: "PATCH",
+                            cache: "no-store",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                completed: entry.completed,
+                                expected_revision: entry.revision
+                            }),
+                            signal: AbortSignal.timeout(10000)
+                        }
+                    );
+
+                } catch (error) {
+
+                    offline = true;
+
+                    break;
+                }
+
+                if (response.ok) {
+
+                    queue.remove(entry.id);
+
+                } else if (
+                    response.status === 409 ||
+                    response.status === 404
+                ) {
+
+                    const result = await response.json()
+                        .catch(() => ({}));
+
+                    queue.conflict(
+                        entry.id,
+                        result.error ||
+                        "The server's grocery record changed."
+                    );
+
+                } else {
+
+                    status(
+                        "Purchase synchronization interrupted. Pending changes retained.",
+                        true
+                    );
+
+                    break;
+                }
+            }
+
+            await load({quiet: true});
+
+        } catch (error) {
+
+            status(error.message, true);
+
+        } finally {
+
+            flushingQueue = false;
+
+            lock(false);
+
+            render();
+        }
+    }
 
     const SNAPSHOT_KEY = "moore-v2-grocery-snapshot";
 
@@ -82,7 +267,7 @@
         const connection = find("#gv-connection");
 
         connection.textContent = offline
-            ? "Offline or disconnected — read-only"
+            ? "Offline — purchases will be queued"
             : "Connected to Family Hub";
 
         connection.classList.toggle(
@@ -92,7 +277,7 @@
 
         page.querySelectorAll(
             "#gv-add input, #gv-add select, #gv-add button, " +
-            ".gv-item input, .gv-more, " +
+            ".gv-more, " +
             "#gv-clear-purchased, #gv-confirm-clear, " +
             "#gv-history-button"
         ).forEach(control => {
@@ -114,7 +299,9 @@
         if (!offline) {
 
             find("#gv-clear-purchased").disabled =
-                !items.some(completed) || busy;
+                !items.some(completed) ||
+                busy ||
+                pendingEntries().length > 0;
         }
     }
 
@@ -125,6 +312,10 @@
         <p id="gv-connection"
            class="gv-connection"
            role="status">Connecting to Family Hub...</p>
+
+        <section id="gv-pending"
+                 class="gv-pending"
+                 hidden></section>
 
         <section class="gv-progress">
             <p class="gv-eyebrow">SHOPPING PROGRESS</p>
@@ -436,6 +627,11 @@
 
             if (!quiet) status("");
 
+            if (!busy && !flushingQueue) {
+
+                void flushQueue();
+            }
+
             return true;
 
         } catch (error) {
@@ -515,7 +711,11 @@
 
     function render() {
 
-        const purchased = items.filter(completed).length;
+        const purchased = items.filter(
+            displayedCompleted
+        ).length;
+
+        queueStatus();
 
         const remaining = items.length - purchased;
 
@@ -552,11 +752,11 @@
         const visible = items.filter(item => {
 
             if (filter === "purchased") {
-                return completed(item);
+                return displayedCompleted(item);
             }
 
             if (filter === "remaining") {
-                return !completed(item);
+                return !displayedCompleted(item);
             }
 
             return true;
@@ -597,7 +797,7 @@
 
         for (const item of visible) {
 
-            const category = completed(item)
+            const category = displayedCompleted(item)
                 ? "Purchased"
                 : item.category || "Other";
 
@@ -639,14 +839,14 @@
 
                 row.classList.toggle(
                     "gv-purchased",
-                    completed(item)
+                    displayedCompleted(item)
                 );
 
                 const check =
                     document.createElement("input");
 
                 check.type = "checkbox";
-                check.checked = completed(item);
+                check.checked = displayedCompleted(item);
 
                 check.setAttribute(
                     "aria-label",
@@ -659,24 +859,42 @@
 
                 check.onchange = () => {
 
-                    if (busy || offline || editing !== null) {
+                    if (
+                        busy ||
+                        flushingQueue ||
+                        editing !== null
+                    ) {
 
-                        check.checked = completed(item);
+                        check.checked = displayedCompleted(item);
                         return;
                     }
 
                     const value = check.checked;
 
-                    mutate(
-                        () => jsonRequest(
-                            `${API}/${item.id}`,
-                            "PATCH",
-                            {completed: value}
-                        ),
-                        value
-                            ? "Purchase recorded."
-                            : "Purchase reversed."
-                    );
+                    try {
+
+                        queue.enqueue(item, value);
+
+                        render();
+
+                        if (offline) {
+
+                            status(
+                                "Purchase change saved on this device."
+                            );
+
+                        } else {
+
+                            void flushQueue();
+                        }
+
+                    } catch (error) {
+
+                        check.checked =
+                            displayedCompleted(item);
+
+                        status(error.message, true);
+                    }
                 };
 
                 const info = el(
@@ -686,6 +904,29 @@
                 info.appendChild(
                     el("strong", item.title)
                 );
+
+                const pending = pendingEntries().find(
+                    entry => entry.id === item.id
+                );
+
+                if (pending) {
+
+                    info.appendChild(
+                        el("small",
+                            pending.conflict
+                                ? "Synchronization conflict"
+                                : "Pending synchronization",
+                            "gv-pending-label")
+                    );
+                }
+
+                if (
+                    pending?.conflict ||
+                    !Number.isSafeInteger(item.revision)
+                ) {
+
+                    check.disabled = true;
+                }
 
                 if (item.override_active) {
 

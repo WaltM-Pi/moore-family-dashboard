@@ -1,81 +1,141 @@
-// ========================================
-// MOORE FAMILY HUB - SERVICE WORKER
-// ========================================
+// MOORE FAMILY HUB — OFFLINE APPLICATION
 
-const CACHE_NAME = "moore-family-offline-v1";
+const CACHE_NAME = "moore-family-offline-v2";
 const OFFLINE_URL = "/static/offline.html";
+const APP_URL = "/static/v2/index.html";
+
+const APP_ASSETS = [
+    "/static/pwa.js?v=1",
+    "/static/recipe-import.js?v=1",
+    "/static/recipe-quantities.js?v=1",
+    "/static/recipe-scaling.js?v=2",
+    "/static/v2/app.css?v=1",
+    "/static/v2/app.js?v=1",
+    "/static/v2/calendar.css?v=2",
+    "/static/v2/calendar.js?v=2",
+    "/static/v2/eva-week.js?v=1",
+    "/static/v2/groceries.css?v=3",
+    "/static/v2/groceries.js?v=3",
+    "/static/v2/grocery-queue.js?v=1",
+    "/static/v2/meals.css?v=4",
+    "/static/v2/meals.js?v=5",
+    "/static/v2/recipe-scheduling.js?v=1",
+    "/static/v2/recipes.css?v=3",
+    "/static/v2/recipes.js?v=4",
+    "/static/v2/today.css?v=1",
+    "/static/v2/today.js?v=1"
+];
+
+const ALLOWED_ASSETS = new Set(APP_ASSETS);
 
 self.addEventListener("install", event => {
 
-    event.waitUntil(
-        caches.open(CACHE_NAME)
-            .then(cache => cache.add(OFFLINE_URL))
-            .then(() => self.skipWaiting())
-    );
+    event.waitUntil((async () => {
 
+        const cache = await caches.open(CACHE_NAME);
+
+        await cache.addAll([
+            OFFLINE_URL,
+            APP_URL,
+            ...APP_ASSETS
+        ]);
+
+        await self.skipWaiting();
+
+    })());
 });
 
 self.addEventListener("activate", event => {
 
-    event.waitUntil(
-        caches.keys()
-            .then(keys => Promise.all(
-                keys.filter(key =>
-                    key.startsWith("moore-family-offline-") &&
-                    key !== CACHE_NAME
-                ).map(key => caches.delete(key))
-            ))
-            .then(() => self.clients.claim())
-    );
+    event.waitUntil((async () => {
 
+        const keys = await caches.keys();
+
+        await Promise.all(
+            keys.filter(key =>
+                key.startsWith("moore-family-offline-") &&
+                key !== CACHE_NAME
+            ).map(key => caches.delete(key))
+        );
+
+        await self.clients.claim();
+
+    })());
 });
 
 self.addEventListener("fetch", event => {
 
     const request = event.request;
+    const url = new URL(request.url);
 
     if (request.method !== "GET") return;
 
-    const url = new URL(request.url);
-
     if (url.origin !== self.location.origin) return;
-
-    // Never cache or intercept API requests.
 
     if (url.pathname.startsWith("/api/")) return;
 
-    // Use the network for page navigation.
-    // Only serve the generic offline page on failure.
-
     if (request.mode === "navigate") {
 
-        event.respondWith(
-            fetch(request, { cache: "no-store" })
-                .catch(async () => {
+        event.respondWith((async () => {
 
-                    const cache = await caches.open(
-                        CACHE_NAME
-                    );
+            const cache = await caches.open(CACHE_NAME);
 
-                    return (
-                        await cache.match(OFFLINE_URL)
-                    ) || new Response(
-                        "Family Hub is offline.",
-                        {
-                            status: 503,
-                            headers: {
-                                "Content-Type": "text/plain"
-                            }
+            try {
+
+                return await fetch(
+                    request,
+                    {cache: "no-store"}
+                );
+
+            } catch (error) {
+
+                const target =
+                    url.pathname === APP_URL
+                        ? APP_URL
+                        : OFFLINE_URL;
+
+                return (
+                    await cache.match(target)
+                ) || new Response(
+                    "Family Hub is offline.",
+                    {
+                        status: 503,
+                        headers: {
+                            "Content-Type": "text/plain"
                         }
-                    );
+                    }
+                );
+            }
 
-                })
-        );
+        })());
 
+        return;
     }
 
-});
+    const assetKey = url.pathname + url.search;
 
+    if (ALLOWED_ASSETS.has(assetKey)) {
+
+        event.respondWith((async () => {
+
+            const cache = await caches.open(CACHE_NAME);
+
+            try {
+
+                const response = await fetch(request);
+
+                return response;
+
+            } catch (error) {
+
+                return (
+                    await cache.match(assetKey)
+                ) || Response.error();
+            }
+
+        })());
+    }
+});
 
 // ========================================
 // MOORE FAMILY HUB - PUSH NOTIFICATIONS

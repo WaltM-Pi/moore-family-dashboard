@@ -306,10 +306,28 @@ def get_list_items(list_type):
 
             from grocery_edit import grocery_details
 
-            return jsonify([
+            from grocery_revisions import (
+                initialize_grocery_revisions,
+                grocery_revision
+            )
+
+            conn.execute("BEGIN IMMEDIATE")
+
+            items = [
                 grocery_details(conn, item)
                 for item in categorize_groceries(conn)
-            ])
+            ]
+
+            initialize_grocery_revisions(conn)
+
+            for item in items:
+                item["revision"] = grocery_revision(
+                    conn, item["id"]
+                )
+
+            conn.commit()
+
+            return jsonify(items)
 
         items = conn.execute("""
             SELECT * FROM list_items
@@ -458,6 +476,46 @@ def update_list_item(list_type, item_id):
             from smart_grocery import init_smart_grocery
 
             init_smart_grocery(conn)
+
+            from grocery_revisions import (
+                initialize_grocery_revisions,
+                validate_expected_revision,
+                revision_matches
+            )
+
+            initialize_grocery_revisions(conn)
+
+            if "expected_revision" in data:
+
+                try:
+                    expected = validate_expected_revision(
+                        data["expected_revision"]
+                    )
+                except ValueError as error:
+                    return jsonify(error=str(error)), 400
+
+                current = conn.execute("""
+                    SELECT id, completed
+                    FROM list_items
+                    WHERE id = ?
+                      AND list_type = 'grocery'
+                """, (item_id,)).fetchone()
+
+                if current is None:
+
+                    return jsonify(
+                        error="Grocery item no longer exists.",
+                        code="grocery_conflict"
+                    ), 409
+
+                if not revision_matches(
+                    conn, item_id, expected
+                ):
+
+                    return jsonify(
+                        error="This grocery item changed on another device.",
+                        code="grocery_conflict"
+                    ), 409
 
         cursor = conn.execute("""
             UPDATE list_items

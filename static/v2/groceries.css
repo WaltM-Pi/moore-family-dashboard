@@ -390,3 +390,32 @@
 .gv-disconnected {
     border-left: 3px solid #d99a32;
 }
+
+/* OFFLINE PURCHASE SYNCHRONIZATION */
+
+.gv-pending {
+    margin: 12px 0;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-left: 3px solid #d99a32;
+    border-radius: 4px;
+    background: var(--surface);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.gv-pending-label {
+    color: var(--text);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.gv-conflict {
+    padding: 14px 0;
+    border-top: 1px solid var(--border);
+}
+
+.gv-conflict button {
+    width: 100%;
+    margin-top: 8px;
+}
