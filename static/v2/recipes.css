@@ -376,3 +376,163 @@
     }
 }
 
+
+/* V2 RECIPE SCALING AND SCHEDULING */
+
+.recipe-scaling-controls {
+    margin: 20px 0;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+
+.recipe-original-servings {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 0;
+}
+
+.recipe-serving-adjustment {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-weight: 650;
+    font-size: 14px;
+}
+
+.recipe-serving-buttons {
+    display: grid;
+    grid-template-columns: 44px 60px 44px;
+    gap: 5px;
+    align-items: center;
+}
+
+.recipe-serving-buttons button,
+.recipe-serving-value,
+.recipe-serving-reset {
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 16px;
+}
+
+.recipe-serving-buttons button {
+    font-size: 23px;
+}
+
+.recipe-serving-value {
+    width: 100%;
+    min-width: 0;
+    text-align: center;
+    padding: 4px;
+}
+
+.recipe-scaling-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.recipe-serving-reset {
+    padding: 8px 14px;
+    font-size: 13px;
+}
+
+.recipe-scaling-multiplier,
+.recipe-scaling-status,
+.recipe-scaling-controls small {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.recipe-detail-ingredient {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.recipe-detail-ingredient strong {
+    text-align: right;
+}
+
+.rv-scheduling {
+    margin: 20px 0;
+    padding: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 5px;
+}
+
+.rv-schedule-date {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 46px;
+    margin: 8px 0 16px;
+    padding: 10px;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.rv-grocery-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 0;
+    margin-bottom: 12px;
+}
+
+.rv-grocery-option input {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+}
+
+.rv-grocery-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.rv-grocery-option small {
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.rv-schedule-confirmation {
+    padding: 14px;
+    margin-top: 16px;
+    border: 1px solid var(--border);
+    background: var(--background);
+    border-radius: 4px;
+}
+
+.rv-schedule-confirmation p {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.rv-schedule-status {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.rv-schedule-status:empty {
+    display: none;
+}
+

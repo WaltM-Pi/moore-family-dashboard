@@ -378,41 +378,36 @@
             back, hero, stats, favorite, edit
         );
 
+        const scaledIngredients = el(
+            "div", "", "rv-scaled-ingredients"
+        );
+
+        const scaling =
+            window.recipeScaling.createScalingControls(
+                recipe,
+                scaledIngredients
+            );
+
+        details.appendChild(scaling);
+
         const ingredients = el(
             "section", "", "overview-section"
         );
 
-        ingredients.appendChild(
-            el("h2", "Ingredients")
+        ingredients.append(
+            el("h2", "Ingredients"),
+            scaledIngredients
         );
 
-        for (const ingredient of recipe.ingredients || []) {
-
-            const row = el(
-                "div", "", "rv-ingredient"
-            );
-
-            const quantity = [
-                ingredient.quantity ?? "",
-                ingredient.unit || ""
-            ].filter(value => String(value).length)
-             .join(" ");
-
-            row.append(
-                el("span", ingredient.name),
-                el("strong", quantity || "As needed")
-            );
-
-            ingredients.appendChild(row);
-        }
-
-        if (!recipe.ingredients?.length) {
-            ingredients.appendChild(
-                el("p", "No ingredients saved.", "muted")
-            );
-        }
-
         details.appendChild(ingredients);
+
+        const scheduling =
+            window.recipeSchedulingV2.createSchedulingControls(
+                recipe,
+                scaling
+            );
+
+        details.appendChild(scheduling);
 
         const instructions = el(
             "section", "", "overview-section"
