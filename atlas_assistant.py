@@ -76,6 +76,25 @@ def assistant_respond(message, connection_factory, history=None):
 
     if actions:
 
+        from eva_recipe_actions import bind_recipe_proposals
+
+        try:
+
+            actions = bind_recipe_proposals(
+                actions,
+                connection_factory
+            )
+
+        except (ValueError, LookupError) as error:
+
+            return {
+                "reply": str(error)
+                    + " Nothing has been saved.",
+                "source": "cloud",
+                "intent": "unsupported",
+                "ai_requests": cloud["ai_requests"]
+            }
+
         result = {
             "reply": cloud.get("reply") or (
                 f"I have {len(actions)} changes "

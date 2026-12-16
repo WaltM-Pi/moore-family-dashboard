@@ -203,6 +203,14 @@
             return "One-time household task";
         }
 
+        if (action.kind === "recipe_schedule") {
+
+            return `${p.meal_date} · ${p.servings} servings · ` +
+                (p.generate_groceries
+                    ? "Dinner + groceries"
+                    : "Dinner only");
+        }
+
         if (action.kind === "memory_save") {
             return "Save household memory";
         }
@@ -363,6 +371,23 @@
                         .join("\n");
 
                     window.evaMemoryV2?.refresh();
+
+                    if (result.results.some(
+                        item => item.kind === "recipe_schedule"
+                    )) {
+
+                        try {
+
+                            await window.familyMealsV2?.refresh();
+
+                        } catch {
+
+                            console.warn(
+                                "Meal planner refresh failed."
+                            );
+                        }
+                    }
+
 
                     finish(
                         `${result.saved_count} approved changes completed.\n`

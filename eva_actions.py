@@ -21,18 +21,19 @@ ACTION_SCHEMA = {
     "properties": {
         "kind": {
             "type": "string",
-            "enum": ["grocery", "todo", "event"]
+            "enum": ["grocery", "todo", "event", "recipe_schedule"]
         },
         "title": {"type": "string"},
         "quantity": {"type": "number"},
         "unit": {"type": "string"},
         "date": {"type": "string"},
         "time": {"type": "string"},
-        "category": {"type": "string"}
+        "category": {"type": "string"},
+        "generate_groceries": {"type": "boolean"}
     },
     "required": [
         "kind", "title", "quantity", "unit",
-        "date", "time", "category"
+        "date", "time", "category", "generate_groceries"
     ],
     "additionalProperties": False
 }
@@ -67,6 +68,12 @@ def validate_action(action, today=None):
         raise ValueError("Invalid action")
 
     kind = action.get("kind")
+
+    if kind == "recipe_schedule":
+
+        from eva_recipe_actions import validate_recipe_action
+
+        return validate_recipe_action(action, today)
 
     if kind in ("memory_save", "memory_forget"):
 
