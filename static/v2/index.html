@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <meta name="theme-color" content="#fafafa">
+
+    <title>Moore Family Hub 2.0</title>
+
+    <link rel="stylesheet" href="/static/v2/app.css?v=1">
+</head>
+
+<body>
+
+    <header class="app-header">
+
+        <span class="brand">MOORE FAMILY HUB</span>
+
+        <div class="header-actions">
+
+            <button id="notification-button"
+                    aria-label="Notifications">
+            </button>
+
+            <button id="settings-button"
+                    aria-label="Settings">
+            </button>
+
+        </div>
+
+    </header>
+
+    <main id="app-content">
+
+        <section class="app-page" data-page="today">
+
+            <p id="today-date" class="eyebrow"></p>
+
+            <h1>Today</h1>
+
+            <p id="greeting" class="muted"></p>
+
+            <div class="weather-summary">
+
+                <span>LOCAL WEATHER</span>
+
+                <h2>Weather</h2>
+
+                <p>Live weather integration coming next.</p>
+
+            </div>
+
+            <section class="overview-section">
+                <h2>Today's schedule</h2>
+                <p class="muted">Calendar integration pending.</p>
+            </section>
+
+            <section class="overview-section">
+                <h2>Household tasks</h2>
+                <p class="muted">Task integration pending.</p>
+            </section>
+
+            <section class="overview-section">
+                <h2>Tonight's dinner</h2>
+                <p class="muted">Meal integration pending.</p>
+            </section>
+
+            <section class="overview-section">
+                <h2>Grocery list</h2>
+                <p class="muted">Shopping integration pending.</p>
+            </section>
+
+            <section class="overview-section">
+                <h2>Ask Atlas</h2>
+                <p class="muted">Your household assistant.</p>
+            </section>
+
+        </section>
+
+        <section class="app-page"
+                 data-page="calendar" hidden>
+            <h1>Calendar</h1>
+            <p class="muted">Your family schedule.</p>
+        </section>
+
+        <section class="app-page"
+                 data-page="meals" hidden>
+            <h1>Meals</h1>
+            <p class="muted">Meal planner and recipe book.</p>
+        </section>
+
+        <section class="app-page"
+                 data-page="groceries" hidden>
+            <h1>Groceries</h1>
+            <p class="muted">Your shared shopping list.</p>
+        </section>
+
+        <section class="app-page"
+                 data-page="tasks" hidden>
+            <h1>Tasks</h1>
+            <p class="muted">Household responsibilities.</p>
+        </section>
+
+        <section class="app-page"
+                 data-page="settings" hidden>
+
+            <h1>Settings</h1>
+
+            <section class="overview-section">
+
+                <h2>Appearance</h2>
+
+                <label for="accent-color">
+                    Accent color
+                </label>
+
+                <input type="color"
+                       id="accent-color"
+                       value="#172b43">
+
+                <div id="theme-presets"></div>
+
+                <label for="display-mode">
+                    Display mode
+                </label>
+
+                <select id="display-mode">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="system">System</option>
+                </select>
+
+                <button id="reset-theme">
+                    Reset appearance
+                </button>
+
+            </section>
+
+        </section>
+
+        <section class="app-page"
+                 data-page="notifications" hidden>
+
+            <h1>Notifications</h1>
+
+            <a href="/static/notifications.html">
+                Manage device notifications
+            </a>
+
+        </section>
+
+    </main>
+
+    <nav id="app-navigation"
+         aria-label="Main navigation">
+    </nav>
+
+    <script src="/static/v2/app.js?v=1"></script>
+
+</body>
+</html>

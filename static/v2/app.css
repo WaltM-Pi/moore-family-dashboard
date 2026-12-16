@@ -1,0 +1,299 @@
+:root {
+    --accent: #172b43;
+    --background: #fafafa;
+    --surface: #ffffff;
+    --text: #17191c;
+    --muted: #626973;
+    --border: #e0e3e7;
+
+    color-scheme: light;
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+}
+
+:root[data-theme="dark"] {
+    --background: #121417;
+    --surface: #1d2126;
+    --text: #f1f3f5;
+    --muted: #aab2bc;
+    --border: #343a42;
+
+    color-scheme: dark;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+button, input, select {
+    font: inherit;
+}
+
+button, a, input, select {
+    -webkit-tap-highlight-color: transparent;
+}
+
+button {
+    cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.app-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+
+    padding: calc(8px + env(safe-area-inset-top))
+             16px 8px;
+
+    min-height: 60px;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    font-size: 12px;
+    font-weight: 750;
+    letter-spacing: 1px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.header-actions button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+}
+
+svg {
+    width: 23px;
+    height: 23px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#app-content {
+    position: fixed;
+    top: calc(61px + env(safe-area-inset-top));
+    bottom: calc(66px + env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    padding: 22px 18px;
+}
+
+.app-page {
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+h1 {
+    font-size: 32px;
+    font-weight: 750;
+    letter-spacing: -1.2px;
+    margin: 4px 0 8px;
+}
+
+h2 {
+    font-size: 18px;
+    letter-spacing: -0.4px;
+    margin: 0 0 12px;
+}
+
+p {
+    line-height: 1.5;
+}
+
+.eyebrow {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 14px;
+    margin: 6px 0;
+}
+
+.weather-summary {
+    background: var(--accent);
+    color: var(--accent-text, white);
+
+    padding: 20px;
+    border-radius: 6px;
+    margin: 24px 0 8px;
+}
+
+.weather-summary span {
+    font-size: 11px;
+    letter-spacing: 1px;
+}
+
+.weather-summary h2 {
+    font-size: 28px;
+    margin-top: 10px;
+}
+
+.weather-summary p {
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.overview-section {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+#app-navigation {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 100;
+
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+
+    padding-bottom: env(safe-area-inset-bottom);
+
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+}
+
+#app-navigation button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+
+    min-height: 65px;
+    min-width: 0;
+    padding: 6px 2px;
+
+    background: transparent;
+    border: none;
+    color: var(--muted);
+
+    font-size: 10px;
+    font-weight: 550;
+}
+
+#app-navigation button.active {
+    color: var(--accent);
+    font-weight: 750;
+}
+
+#app-navigation button.active::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 30px;
+    height: 3px;
+    background: var(--accent);
+}
+
+:root[data-theme="dark"]
+#app-navigation button.active {
+    color: var(--text);
+}
+
+label {
+    display: block;
+    margin: 18px 0 10px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+input[type="color"] {
+    width: 100%;
+    height: 48px;
+    padding: 4px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 4px;
+}
+
+select, #reset-theme {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+}
+
+#reset-theme {
+    margin-top: 16px;
+}
+
+#theme-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.theme-swatch {
+    width: 40px;
+    height: 40px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+}
+
+a {
+    color: var(--text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .app-page:not([hidden]) {
+        animation: appear 120ms ease-out;
+    }
+
+    @keyframes appear {
+        from { opacity: 0.5; }
+        to { opacity: 1; }
+    }
+}
