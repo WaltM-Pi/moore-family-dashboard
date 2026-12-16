@@ -17,6 +17,23 @@
     let loading = false;
     let editingRoutine = false;
 
+    const expandedRoutines = new Set();
+
+    let lastRoutineDay = null;
+
+    function currentWeekday() {
+
+        const weekday = new Intl.DateTimeFormat(
+            "en-US",
+            {
+                weekday: "long",
+                timeZone: "America/New_York"
+            }
+        ).format(new Date());
+
+        return days.indexOf(weekday);
+    }
+
     let householdMember = "Either";
 
     try {
@@ -210,9 +227,57 @@
         }
     }
 
-    function section(container, title, items, renderer) {
+    function section(
+        container, title, items, renderer,
+        groupKey = title
+    ) {
 
         if (!items.length) return;
+
+        if (view === "routine") {
+
+            const group = el(
+                "details", "", "tv-group tv-routine-group"
+            );
+
+            group.dataset.routineKey = groupKey;
+
+            group.open = expandedRoutines.has(groupKey);
+
+            const heading = el(
+                "summary", "", "tv-routine-summary"
+            );
+
+            heading.append(
+                el("strong", title),
+                el("span",
+                    `${items.length} chores`,
+                    "tv-routine-count"
+                ),
+                el("span", "", "tv-routine-arrow")
+            );
+
+            group.appendChild(heading);
+
+            group.addEventListener("toggle", () => {
+
+                if (!group.isConnected) return;
+
+                if (group.open) {
+                    expandedRoutines.add(groupKey);
+                } else {
+                    expandedRoutines.delete(groupKey);
+                }
+            });
+
+            for (const item of items) {
+                group.appendChild(renderer(item));
+            }
+
+            container.appendChild(group);
+
+            return;
+        }
 
         const group = el("section", "", "tv-group");
 
@@ -672,6 +737,60 @@
 
         } else if (view === "routine") {
 
+            const today = currentWeekday();
+
+            if (lastRoutineDay !== today) {
+
+                if (lastRoutineDay !== null) {
+                    expandedRoutines.delete(
+                        days[lastRoutineDay]
+                    );
+                }
+
+                expandedRoutines.add(days[today]);
+
+                lastRoutineDay = today;
+            }
+
+            const toolbar = el(
+                "div", "", "tv-routine-toolbar"
+            );
+
+            toolbar.append(
+                el("small",
+                    `${templates.length} recurring routines`
+                ),
+
+                button("Expand all", () => {
+
+                    content.querySelectorAll(
+                        ".tv-routine-group"
+                    ).forEach(group => {
+
+                        expandedRoutines.add(
+                            group.dataset.routineKey
+                        );
+
+                        group.open = true;
+                    });
+
+                }, "tv-text-button"),
+
+                button("Collapse all", () => {
+
+                    expandedRoutines.clear();
+
+                    content.querySelectorAll(
+                        ".tv-routine-group"
+                    ).forEach(group => {
+                        group.open = false;
+                    });
+
+                }, "tv-text-button")
+            );
+
+            content.appendChild(toolbar);
+
             section(
                 content, "Every day",
                 templates.filter(item =>
@@ -680,17 +799,29 @@
                 templateRow
             );
 
-            days.forEach((day, weekday) => {
+            for (let offset = 0; offset < 7; offset++) {
+
+                const weekday = (today + offset) % 7;
+
+                const day = days[weekday];
+
+                const label = offset === 0
+                    ? `${day} — Today`
+                    : offset === 1
+                        ? `${day} — Tomorrow`
+                        : day;
 
                 section(
-                    content, day,
+                    content,
+                    label,
                     templates.filter(item =>
                         item.frequency === "weekly" &&
                         item.weekday === weekday
                     ),
-                    templateRow
+                    templateRow,
+                    day
                 );
-            });
+            }
 
             section(
                 content, "Monthly",
