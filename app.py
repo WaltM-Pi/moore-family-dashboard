@@ -1175,6 +1175,16 @@ app.register_blueprint(
 )
 
 
+
+# ========================================
+# FAMILY HUB NOTIFICATIONS
+# ========================================
+
+from notification_api import notification_api
+
+app.register_blueprint(notification_api)
+
+
 if __name__ == "__main__":
     init_db()
     init_recipe_book()

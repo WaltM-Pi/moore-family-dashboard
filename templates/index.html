@@ -385,5 +385,28 @@
     <script src="/static/recipe-import.js?v=1"></script>
     <script src="/static/recipes.js?v=7"></script>
     <script src="/static/atlas.js?v=4"></script>
+
+<!-- FAMILY HUB NOTIFICATION SETTINGS -->
+<div id="notification-settings-link"
+     style="position:fixed;bottom:12px;right:12px;z-index:900;">
+    <a href="/static/notifications.html"
+       aria-label="Notification settings"
+       style="display:inline-flex;align-items:center;
+              justify-content:center;width:44px;height:44px;
+              border-radius:50%;background:#8065a7;
+              color:white;text-decoration:none;
+              box-shadow:0 2px 8px #0003;">
+        &#128276;
+    </a>
+</div>
+<script>
+if (new URLSearchParams(location.search).get("kiosk") === "1"
+    || !window.isSecureContext) {
+    document.getElementById(
+        "notification-settings-link"
+    ).hidden = true;
+}
+</script>
+
 </body>
 </html>

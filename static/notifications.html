@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#8065a7">
+<title>Family Hub Notifications</title>
+<link rel="manifest" href="/static/manifest.webmanifest">
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    font-family: system-ui, sans-serif;
+    background: #f3eff8;
+    color: #30263d;
+    padding: 20px;
+    margin: 0;
+}
+
+.panel {
+    background: white;
+    max-width: 480px;
+    margin: 30px auto;
+    padding: 24px;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px #00000012;
+}
+
+h1 { font-size: 25px; }
+p { line-height: 1.5; }
+
+button, input {
+    width: 100%;
+    padding: 15px;
+    margin: 8px 0;
+    border-radius: 12px;
+    font-size: 16px;
+}
+
+input {
+    border: 1px solid #ccc;
+}
+
+button {
+    background: #8065a7;
+    color: white;
+    border: 0;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #eee8f5;
+    color: #503b70;
+}
+
+button:disabled {
+    opacity: .5;
+}
+
+#status {
+    padding: 15px;
+    background: #f3eff8;
+    border-radius: 12px;
+    overflow-wrap: anywhere;
+}
+
+a { color: #8065a7; }
+</style>
+</head>
+
+<body>
+<div class="panel">
+    <a href="/">← Family Hub</a>
+
+    <h1>🔔 Notifications</h1>
+
+    <p>Receive reminders from your Moore Family Hub.</p>
+
+    <label for="device">Device name</label>
+
+    <input id="device"
+        maxlength="80"
+        placeholder="My phone">
+
+    <button id="enable" disabled>
+        Enable Notifications
+    </button>
+
+    <button id="test" disabled>
+        Send Test Notification
+    </button>
+
+    <button id="disable" class="secondary" disabled>
+        Disable Notifications
+    </button>
+
+    <p id="status" role="status">Initializing...</p>
+</div>
+
+<script src="/static/notifications.js"></script>
+</body>
+</html>
