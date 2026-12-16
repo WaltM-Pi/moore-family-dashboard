@@ -117,4 +117,57 @@ def create_household_chore_blueprint(connect):
 
         return jsonify(result)
 
+    @bp.post("/templates")
+    def create_routine():
+
+        from household_chore_management import create_template
+
+        try:
+
+            with closing(connect()) as conn:
+
+                prepare(conn)
+
+                result = create_template(
+                    conn,
+                    request.get_json(silent=True)
+                )
+
+                conn.commit()
+
+        except ValueError as error:
+
+            return jsonify(error=str(error)), 400
+
+        return jsonify(result), 201
+
+    @bp.put("/templates/<int:template_id>")
+    def edit_routine(template_id):
+
+        from household_chore_management import update_template
+
+        try:
+
+            with closing(connect()) as conn:
+
+                prepare(conn)
+
+                result = update_template(
+                    conn,
+                    template_id,
+                    request.get_json(silent=True)
+                )
+
+                conn.commit()
+
+        except LookupError as error:
+
+            return jsonify(error=str(error)), 404
+
+        except ValueError as error:
+
+            return jsonify(error=str(error)), 400
+
+        return jsonify(result)
+
     return bp

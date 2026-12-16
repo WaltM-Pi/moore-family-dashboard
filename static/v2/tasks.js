@@ -15,6 +15,23 @@
     let view = "today";
     let busy = false;
     let loading = false;
+    let editingRoutine = false;
+
+    let householdMember = "Either";
+
+    try {
+
+        const saved = localStorage.getItem(
+            "moore-v2-household-member"
+        );
+
+        if (["Walter", "Lily"].includes(saved)) {
+
+            householdMember = saved;
+        }
+
+    } catch {}
+
 
     const days = [
         "Monday", "Tuesday", "Wednesday",
@@ -53,6 +70,24 @@
             >
             <button type="submit">Add</button>
         </form>
+
+        <div id="tv-member" class="tv-member">
+            <label for="tv-completed-by">Completing chores as</label>
+            <select id="tv-completed-by">
+                <option value="Either">Not specified</option>
+                <option>Walter</option>
+                <option>Lily</option>
+            </select>
+        </div>
+
+        <button type="button"
+                id="tv-new-routine"
+                class="tv-secondary"
+                hidden>
+            + Add recurring chore
+        </button>
+
+        <section id="tv-editor" hidden></section>
 
         <section id="tv-content"></section>
 
@@ -230,6 +265,60 @@
             `${total - completed} remaining | ${duration} of scheduled chores`;
     }
 
+    function closeRoutineEditor() {
+
+        editingRoutine = false;
+
+        find("#tv-editor").replaceChildren();
+
+        find("#tv-editor").hidden = true;
+    }
+
+    function openRoutineEditor(item = null) {
+
+        if (busy || loading || editingRoutine) return;
+
+        editingRoutine = true;
+
+        const editor = find("#tv-editor");
+
+        editor.hidden = false;
+
+        editor.replaceChildren(
+            window.createChoreEditorV2(
+                item,
+
+                async data => {
+
+                    await mutate(
+                        async () => {
+
+                            await request(
+                                item
+                                    ? `${API}/templates/${item.id}`
+                                    : `${API}/templates`,
+                                item ? "PUT" : "POST",
+                                data
+                            );
+
+                            closeRoutineEditor();
+                        },
+                        item
+                            ? "Routine updated."
+                            : "Recurring chore added."
+                    );
+                },
+
+                closeRoutineEditor
+            )
+        );
+
+        editor.scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    }
+
     function choreRow(item) {
 
         const row = el("article", "", "tv-row");
@@ -261,7 +350,11 @@
                     {
                         status: desired
                             ? "completed"
-                            : "pending"
+                            : "pending",
+                        completed_by:
+                            householdMember === "Either"
+                                ? null
+                                : householdMember
                     }
                 ),
                 desired ? "Chore completed." : "Chore reopened."
@@ -460,6 +553,12 @@
             el("small", details.join(" · "))
         );
 
+        info.appendChild(button(
+            "Edit routine",
+            () => openRoutineEditor(item),
+            "tv-text-button"
+        ));
+
         row.appendChild(info);
 
         return row;
@@ -507,6 +606,10 @@
         content.replaceChildren();
 
         find("#tv-add").hidden = view !== "today";
+
+        find("#tv-member").hidden = view !== "today";
+
+        find("#tv-new-routine").hidden = view !== "routine";
 
         page.querySelectorAll("[data-tv-view]")
             .forEach(control => {
@@ -624,7 +727,10 @@
 
     async function load(internal = false) {
 
-        if (loading || (busy && !internal)) return false;
+        if (
+            loading ||
+            ((busy || editingRoutine) && !internal)
+        ) return false;
 
         loading = true;
 
@@ -695,6 +801,16 @@
 
                 if (busy || loading) return;
 
+                if (editingRoutine) {
+
+                    status(
+                        "Save or cancel your routine editor first.",
+                        true
+                    );
+
+                    return;
+                }
+
                 view = control.dataset.tvView;
 
                 status("");
@@ -704,6 +820,25 @@
                 await load();
             };
         });
+
+    find("#tv-completed-by").value = householdMember;
+
+    find("#tv-completed-by").onchange = () => {
+
+        householdMember = find("#tv-completed-by").value;
+
+        try {
+
+            localStorage.setItem(
+                "moore-v2-household-member",
+                householdMember
+            );
+
+        } catch {}
+    };
+
+    find("#tv-new-routine").onclick =
+        () => openRoutineEditor();
 
     find("#tv-refresh").onclick = () => load();
 

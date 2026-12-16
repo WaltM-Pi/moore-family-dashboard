@@ -201,3 +201,91 @@
 [data-page="tasks"] [hidden] {
     display: none !important;
 }
+
+/* RECURRING ROUTINE EDITOR */
+
+.tv-editor {
+    display: grid;
+    gap: 14px;
+    padding: 16px;
+    margin: 16px 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+}
+
+.tv-editor h2 {
+    font-size: 20px;
+    margin: 0 0 6px;
+}
+
+.tv-editor label,
+.tv-member label {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.tv-editor input:not([type="checkbox"]),
+.tv-editor select,
+.tv-member select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 44px;
+    padding: 10px;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 16px;
+}
+
+.tv-editor label.tv-check-field {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 30px;
+}
+
+.tv-check-field input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--accent);
+}
+
+.tv-editor small,
+.tv-editor-note {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.tv-editor-actions {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 8px;
+}
+
+.tv-editor-actions button {
+    min-height: 44px;
+    padding: 12px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-weight: 600;
+}
+
+.tv-editor-actions button[type="submit"] {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+}
+
+.tv-member {
+    display: grid;
+    gap: 8px;
+    margin: 14px 0;
+}

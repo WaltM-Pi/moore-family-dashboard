@@ -298,6 +298,22 @@ def update_occurrence(
 
     if status == "pending":
 
+        template = conn.execute("""
+            SELECT enabled, start_date
+            FROM household_chore_templates
+            WHERE id = ?
+        """, (row["template_id"],)).fetchone()
+
+        if (
+            template is None
+            or not template["enabled"]
+            or row["due_date"] < template["start_date"]
+        ):
+
+            raise ValueError(
+                "This routine was disabled or rescheduled."
+            )
+
         newer = conn.execute("""
             SELECT 1
             FROM household_chore_occurrences
