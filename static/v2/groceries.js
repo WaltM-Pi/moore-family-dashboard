@@ -31,10 +31,100 @@
     let editing = null;
     let version = 0;
     let loaded = false;
+    let offline = true;
+
+    const SNAPSHOT_KEY = "moore-v2-grocery-snapshot";
+
+    function saveSnapshot() {
+
+        try {
+
+            localStorage.setItem(
+                SNAPSHOT_KEY,
+                JSON.stringify({
+                    items,
+                    savedAt: new Date().toISOString()
+                })
+            );
+
+        } catch (error) {
+
+            console.warn("Grocery snapshot unavailable.");
+        }
+    }
+
+    function restoreSnapshot() {
+
+        try {
+
+            const snapshot = JSON.parse(
+                localStorage.getItem(SNAPSHOT_KEY) || "null"
+            );
+
+            if (
+                !snapshot ||
+                !Array.isArray(snapshot.items)
+            ) return false;
+
+            items = snapshot.items;
+            loaded = true;
+
+            return true;
+
+        } catch (error) {
+
+            return false;
+        }
+    }
+
+    function updateConnection() {
+
+        const connection = find("#gv-connection");
+
+        connection.textContent = offline
+            ? "Offline or disconnected — read-only"
+            : "Connected to Family Hub";
+
+        connection.classList.toggle(
+            "gv-disconnected",
+            offline
+        );
+
+        page.querySelectorAll(
+            "#gv-add input, #gv-add select, #gv-add button, " +
+            ".gv-item input, .gv-more, " +
+            "#gv-clear-purchased, #gv-confirm-clear, " +
+            "#gv-history-button"
+        ).forEach(control => {
+
+            if (offline && !control.disabled) {
+
+                control.dataset.gvOffline = "1";
+                control.disabled = true;
+
+            } else if (
+                !offline && control.dataset.gvOffline
+            ) {
+
+                control.disabled = false;
+                delete control.dataset.gvOffline;
+            }
+        });
+
+        if (!offline) {
+
+            find("#gv-clear-purchased").disabled =
+                !items.some(completed) || busy;
+        }
+    }
 
     page.innerHTML = `
         <h1>Groceries</h1>
         <p class="muted">Your shared shopping list.</p>
+
+        <p id="gv-connection"
+           class="gv-connection"
+           role="status">Connecting to Family Hub...</p>
 
         <section class="gv-progress">
             <p class="gv-eyebrow">SHOPPING PROGRESS</p>
@@ -133,6 +223,47 @@
         <section id="gv-editor" hidden></section>
 
         <div id="gv-list"></div>
+
+        <section class="gv-management">
+
+            <h2>Shopping management</h2>
+
+            <button type="button"
+                    id="gv-clear-purchased"
+                    class="gv-secondary">
+                Clear purchased items
+            </button>
+
+            <div id="gv-clear-confirmation" hidden>
+
+                <p>
+                    Archive all currently purchased groceries?
+                    Unpurchased groceries will remain on your list.
+                </p>
+
+                <button type="button"
+                        id="gv-confirm-clear"
+                        class="gv-primary">
+                    Archive purchased items
+                </button>
+
+                <button type="button"
+                        id="gv-cancel-clear"
+                        class="gv-secondary">
+                    Cancel
+                </button>
+
+            </div>
+
+            <button type="button"
+                    id="gv-history-button"
+                    class="gv-secondary">
+                View shopping history
+            </button>
+
+            <section id="gv-history" hidden></section>
+
+        </section>
 
         <p id="gv-sync" class="gv-sync"></p>
     `;
@@ -260,6 +391,8 @@
                 delete node.dataset.gvLocked;
             }
         });
+
+        if (!value) updateConnection();
     }
 
     async function load({quiet = false} = {}) {
@@ -283,8 +416,13 @@
 
             items = result;
             loaded = true;
+            offline = false;
+
+            saveSnapshot();
 
             render();
+
+            updateConnection();
 
             find("#gv-sync").textContent =
                 "Last synchronized: " +
@@ -304,8 +442,16 @@
 
             if (id !== version) return false;
 
+            offline = true;
+
+            if (!loaded) restoreSnapshot();
+
+            if (loaded) render();
+
+            updateConnection();
+
             find("#gv-sync").textContent =
-                "Unable to synchronize. Showing last loaded list.";
+                "Connection unavailable. Showing last synchronized data.";
 
             status(error.message, true);
 
@@ -322,6 +468,13 @@
     async function mutate(action, message) {
 
         if (busy) return;
+
+        if (offline) {
+
+            status("Reconnect before changing groceries.", true);
+
+            return;
+        }
 
         ++version;
         lock(true);
@@ -365,6 +518,14 @@
         const purchased = items.filter(completed).length;
 
         const remaining = items.length - purchased;
+
+        find("#gv-clear-purchased").disabled =
+            purchased === 0;
+
+        if (purchased === 0) {
+
+            find("#gv-clear-confirmation").hidden = true;
+        }
 
         const percent = items.length
             ? Math.round(purchased / items.length * 100)
@@ -426,6 +587,8 @@
             list.appendChild(empty);
 
             if (busy) lock(true);
+
+        updateConnection();
 
             return;
         }
@@ -496,7 +659,7 @@
 
                 check.onchange = () => {
 
-                    if (busy || editing !== null) {
+                    if (busy || offline || editing !== null) {
 
                         check.checked = completed(item);
                         return;
@@ -553,6 +716,8 @@
         }
 
         if (busy) lock(true);
+
+        updateConnection();
     }
 
     function closeEditor() {
@@ -565,7 +730,7 @@
 
     function openEditor(item) {
 
-        if (busy) return;
+        if (busy || offline) return;
 
         ++version;
 
@@ -1057,6 +1222,144 @@
             };
         });
 
+    find("#gv-clear-purchased").onclick = () => {
+
+        if (busy || editing !== null) return;
+
+        find("#gv-clear-confirmation").hidden = false;
+    };
+
+    find("#gv-cancel-clear").onclick = () => {
+
+        find("#gv-clear-confirmation").hidden = true;
+    };
+
+    find("#gv-confirm-clear").onclick = async () => {
+
+        if (busy || editing !== null) return;
+
+        await mutate(
+            async () => {
+
+                await jsonRequest(
+                    "/api/groceries/clear",
+                    "POST",
+                    {mode: "completed"}
+                );
+
+                find("#gv-clear-confirmation").hidden = true;
+
+                find("#gv-history").hidden = true;
+
+                find("#gv-history-button").textContent =
+                    "View shopping history";
+            },
+            "Purchased groceries archived."
+        );
+    };
+
+    let historyVersion = 0;
+
+    find("#gv-history-button").onclick = async () => {
+
+        if (busy || editing !== null) return;
+
+        const history = find("#gv-history");
+
+        const control = find("#gv-history-button");
+
+        const id = ++historyVersion;
+
+        if (!history.hidden) {
+
+            history.hidden = true;
+
+            control.textContent = "View shopping history";
+
+            return;
+        }
+
+        history.hidden = false;
+
+        history.textContent = "Loading shopping history...";
+
+        control.textContent = "Hide shopping history";
+
+        try {
+
+            const records = await request(
+                "/api/groceries/history"
+            );
+
+            if (id !== historyVersion || history.hidden) return;
+
+            if (!Array.isArray(records)) {
+
+                throw new Error("Invalid history response.");
+            }
+
+            history.replaceChildren();
+
+            history.append(
+                el("h3", "Recently archived groceries"),
+                el("p",
+                    "Your most recent 100 archived shopping items.",
+                    "muted")
+            );
+
+            if (!records.length) {
+
+                history.appendChild(
+                    el("p", "No archived groceries yet.")
+                );
+
+                return;
+            }
+
+            for (const record of records) {
+
+                const row = el(
+                    "div", "", "gv-history-row"
+                );
+
+                const timestamp = new Date(
+                    String(record.archived_at)
+                        .replace(" ", "T") + "Z"
+                );
+
+                const time = Number.isNaN(
+                    timestamp.getTime()
+                )
+                    ? record.archived_at
+                    : timestamp.toLocaleString(
+                        "en-US",
+                        {
+                            month: "short",
+                            day: "numeric",
+                            year: "numeric",
+                            hour: "numeric",
+                            minute: "2-digit"
+                        }
+                    );
+
+                row.append(
+                    el("strong", record.title),
+                    el("small", time, "muted")
+                );
+
+                history.appendChild(row);
+            }
+
+        } catch (error) {
+
+            if (id === historyVersion) {
+
+                history.textContent =
+                    "Unable to load history: " + error.message;
+            }
+        }
+    };
+
     find("#gv-refresh").onclick = () => {
 
         if (!busy && editing === null) load();
@@ -1100,6 +1403,32 @@
         }
 
     }, 15000);
+
+    window.addEventListener("online", () => {
+
+        if (!busy && editing === null && !page.hidden) {
+
+            load({quiet: true});
+        }
+    });
+
+    window.addEventListener("offline", () => {
+
+        offline = true;
+
+        updateConnection();
+
+        status(
+            "Connection lost. Your last grocery list is available.",
+            true
+        );
+    });
+
+    restoreSnapshot();
+
+    if (loaded) render();
+
+    updateConnection();
 
     window.familyGroceriesV2 = {
         refresh: () => {

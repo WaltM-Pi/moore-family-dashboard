@@ -562,6 +562,19 @@ def delete_list_item(list_type, item_id):
 # ========================================
 
 
+@app.route("/api/groceries/history", methods=["GET"])
+def shopping_history_api():
+
+    from shopping_history import get_shopping_history
+
+    with closing(get_db_connection()) as conn:
+
+        history = get_shopping_history(conn)
+        conn.commit()
+
+    return jsonify(history)
+
+
 @app.route("/api/groceries/clear", methods=["POST"])
 def bulk_clear_groceries():
 

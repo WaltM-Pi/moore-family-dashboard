@@ -39,6 +39,10 @@ def clear_groceries(conn, mode):
 
         if item["completed"] == 1:
 
+            from shopping_history import archive_shopping_item
+
+            archive_shopping_item(conn, item["id"])
+
             from grocery_ledger import archive_grocery_purchase
 
             archive_grocery_purchase(conn, item["id"])

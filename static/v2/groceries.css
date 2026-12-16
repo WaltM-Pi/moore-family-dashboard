@@ -327,3 +327,66 @@
     opacity: .55;
     cursor: not-allowed;
 }
+
+/* SHOPPING MANAGEMENT AND CONNECTION STATUS */
+
+.gv-management {
+    padding: 16px;
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+}
+
+.gv-management h2 {
+    font-size: 18px;
+    margin: 0 0 14px;
+}
+
+.gv-management button {
+    width: 100%;
+    margin: 5px 0;
+}
+
+#gv-clear-confirmation {
+    padding: 14px;
+    margin: 10px 0;
+    background: var(--background);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+#gv-history {
+    padding-top: 14px;
+    margin-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+.gv-history-row {
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+    overflow-wrap: anywhere;
+}
+
+.gv-history-row strong,
+.gv-history-row small {
+    display: block;
+}
+
+.gv-history-row small {
+    margin-top: 5px;
+}
+
+.gv-connection {
+    font-size: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--muted);
+    background: var(--surface);
+}
+
+.gv-disconnected {
+    border-left: 3px solid #d99a32;
+}
