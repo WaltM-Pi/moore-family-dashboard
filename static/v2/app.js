@@ -99,6 +99,12 @@
     settings.innerHTML = icon("settings");
     settings.onclick = () => navigate("settings");
 
+    document.getElementById("eva-button")
+        .onclick = () => navigate("eva");
+
+    document.getElementById("eva-today-button")
+        .onclick = () => navigate("eva");
+
     function updateDate() {
 
         const now = new Date();

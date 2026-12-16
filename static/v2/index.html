@@ -17,6 +17,7 @@
     <link rel="stylesheet" href="/static/v2/groceries.css?v=3">
     <link rel="stylesheet" href="/static/v2/tasks.css?v=5">
     <link rel="stylesheet" href="/static/v2/notifications.css?v=1">
+    <link rel="stylesheet" href="/static/v2/eva.css?v=1">
 </head>
 
 <body>
@@ -26,6 +27,10 @@
         <span class="brand">MOORE FAMILY HUB</span>
 
         <div class="header-actions">
+
+            <button id="eva-button"
+                    type="button"
+                    aria-label="Open EVA">✦</button>
 
             <button id="notification-button"
                     aria-label="Notifications">
@@ -82,6 +87,12 @@
             <section class="overview-section">
                 <h2>Ask EVA</h2>
                 <p class="muted">Your household assistant.</p>
+
+                <button id="eva-today-button"
+                        class="ev-primary"
+                        type="button">
+                    Open EVA
+                </button>
             </section>
 
         </section>
@@ -158,13 +169,17 @@
 
         </section>
 
+        <section class="app-page"
+                 data-page="eva" hidden>
+        </section>
+
     </main>
 
     <nav id="app-navigation"
          aria-label="Main navigation">
     </nav>
 
-    <script src="/static/v2/app.js?v=1"></script>
+    <script src="/static/v2/app.js?v=2"></script>
 
     <script src="/static/v2/today.js?v=2"></script>
     <script src="/static/v2/calendar.js?v=2"></script>
@@ -181,5 +196,6 @@
     <script src="/static/v2/chore-editor.js?v=1"></script>
     <script src="/static/v2/tasks.js?v=5"></script>
     <script src="/static/v2/notifications.js?v=1"></script>
+    <script src="/static/v2/eva.js?v=1"></script>
 </body>
 </html>

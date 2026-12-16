@@ -1,0 +1,207 @@
+.ev-heading {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+}
+
+.ev-heading h1 {
+    margin: 0;
+}
+
+.ev-heading p {
+    margin: 4px 0;
+}
+
+.ev-avatar {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    background: var(--accent);
+    color: var(--accent-text);
+    border-radius: 5px;
+    font-size: 29px;
+}
+
+.ev-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    margin-bottom: 14px;
+}
+
+.ev-toolbar button,
+.ev-quick button,
+.ev-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 10px 12px;
+    font-size: 12px;
+}
+
+.ev-quick {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+#ev-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 8px 0 20px;
+}
+
+.ev-message {
+    padding: 14px;
+    max-width: 92%;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+    box-sizing: border-box;
+}
+
+.ev-assistant {
+    align-self: flex-start;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.ev-user {
+    align-self: flex-end;
+    background: var(--accent);
+    color: var(--accent-text);
+}
+
+.ev-label {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    opacity: 0.75;
+}
+
+.ev-message-body {
+    white-space: pre-wrap;
+    font-size: 14px;
+    line-height: 1.65;
+}
+
+.ev-approval {
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--background);
+}
+
+.ev-approval h3 {
+    font-size: 14px;
+    margin: 0 0 8px;
+}
+
+.ev-approval p {
+    white-space: pre-wrap;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.ev-action-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.ev-action-row input {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+}
+
+.ev-action-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.ev-action-detail strong {
+    font-size: 13px;
+}
+
+.ev-action-detail small {
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.ev-primary,
+#ev-send {
+    background: var(--accent);
+    color: var(--accent-text);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    min-height: 44px;
+    padding: 12px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ev-approval button {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+}
+
+.ev-approval .ev-primary {
+    margin-top: 16px;
+}
+
+#ev-form {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+}
+
+#ev-input {
+    flex: 1;
+    min-width: 0;
+    resize: vertical;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    font-size: 16px;
+}
+
+.ev-footer {
+    font-size: 10px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+}
+
+[data-page="eva"] button:disabled {
+    opacity: 0.5;
+}
+
+#eva-button {
+    font-size: 19px;
+    font-weight: 600;
+    color: var(--accent);
+}

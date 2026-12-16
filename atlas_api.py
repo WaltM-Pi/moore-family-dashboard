@@ -70,6 +70,20 @@ def create_atlas_blueprint(connection_factory, responder=respond):
                 error=str(error)
             ), 400
 
+        from eva_proposals import sign_proposals
+
+        actions = result.get("actions")
+
+        if not actions and result.get("action"):
+
+            actions = [result["action"]]
+
+        if actions:
+
+            result["proposal_token"] = sign_proposals(
+                actions
+            )
+
         response = jsonify(result)
 
         response.headers["Cache-Control"] = "no-store"
@@ -132,9 +146,16 @@ def create_atlas_blueprint(connection_factory, responder=respond):
 
                 conn.execute("BEGIN IMMEDIATE")
 
+                from eva_proposals import verify_proposals
+
+                proposal_id = verify_proposals(
+                    data.get("proposal_token"),
+                    data.get("actions")
+                )
+
                 result = execute_batch(
                     conn,
-                    data.get("execution_id"),
+                    proposal_id,
                     data.get("actions")
                 )
 
