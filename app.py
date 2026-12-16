@@ -103,12 +103,21 @@ def init_db():
 @app.route("/")
 def home():
 
-    weather = get_weather()
+    from flask import request
 
-    return render_template(
-        "index.html",
-        weather=weather
-    )
+    if request.args.get("kiosk") == "1":
+
+        weather = get_weather()
+
+        return render_template(
+            "index.html",
+            weather=weather
+        )
+
+    response = app.send_static_file("v2/index.html")
+    response.headers["Cache-Control"] = "no-cache"
+
+    return response
 
 
 # ========================================

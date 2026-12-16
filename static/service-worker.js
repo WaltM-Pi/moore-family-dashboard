@@ -1,15 +1,22 @@
 // MOORE FAMILY HUB — OFFLINE APPLICATION
 
-const CACHE_NAME = "moore-family-offline-v13";
+const CACHE_NAME = "moore-family-offline-v14";
 const OFFLINE_URL = "/static/offline.html";
 const APP_URL = "/static/v2/index.html";
 
 const APP_ASSETS = [
+    "/static/icons/apple-touch-icon.png?v=2",
+    "/static/icons/family-brand.png?v=2",
+    "/static/icons/favicon-32.png?v=2",
+    "/static/icons/icon-192.png?v=2",
+    "/static/icons/icon-512.png?v=2",
+    "/static/icons/icon-maskable-512.png?v=2",
+    "/static/manifest.webmanifest",
     "/static/pwa.js?v=1",
     "/static/recipe-import.js?v=1",
     "/static/recipe-quantities.js?v=1",
     "/static/recipe-scaling.js?v=2",
-    "/static/v2/app.css?v=1",
+    "/static/v2/app.css?v=2",
     "/static/v2/app.js?v=2",
     "/static/v2/calendar.css?v=2",
     "/static/v2/calendar.js?v=2",
@@ -101,7 +108,13 @@ self.addEventListener("fetch", event => {
             } catch (error) {
 
                 const target =
-                    url.pathname === APP_URL
+                    (
+                        url.pathname === APP_URL ||
+                        (
+                            url.pathname === "/" &&
+                            url.searchParams.get("kiosk") !== "1"
+                        )
+                    )
                         ? APP_URL
                         : OFFLINE_URL;
 
