@@ -1,6 +1,6 @@
 // MOORE FAMILY HUB — OFFLINE APPLICATION
 
-const CACHE_NAME = "moore-family-offline-v7";
+const CACHE_NAME = "moore-family-offline-v8";
 const OFFLINE_URL = "/static/offline.html";
 const APP_URL = "/static/v2/index.html";
 
@@ -20,6 +20,8 @@ const APP_ASSETS = [
     "/static/v2/grocery-queue.js?v=1",
     "/static/v2/meals.css?v=4",
     "/static/v2/meals.js?v=5",
+    "/static/v2/notifications.css?v=1",
+    "/static/v2/notifications.js?v=1",
     "/static/v2/recipe-scheduling.js?v=1",
     "/static/v2/recipes.css?v=3",
     "/static/v2/recipes.js?v=4",

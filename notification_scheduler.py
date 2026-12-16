@@ -16,6 +16,11 @@ from datetime import timedelta
 
 from household_chores import get_current_chores
 
+from notification_briefings import (
+    daily_summary,
+    briefing_reminders
+)
+
 from notification_reminders import (
     calendar_reminders,
     chore_reminders
@@ -90,6 +95,47 @@ def get_reminders(now):
         calendar_reminders(events, now)
         + chore_reminders(chores, now)
     )
+
+
+def get_daily_summary(now):
+
+    today = now.astimezone(TIMEZONE).date()
+
+    with closing(sqlite3.connect(
+        CALENDAR_DB, timeout=10
+    )) as db:
+
+        db.row_factory = sqlite3.Row
+
+        db.execute("PRAGMA foreign_keys = ON")
+        db.execute("BEGIN IMMEDIATE")
+
+        events = expand_calendar(db, today, today)
+
+        chores = get_current_chores(db, today)
+
+        todos = db.execute("""
+            SELECT completed
+            FROM list_items
+            WHERE list_type = 'todo'
+        """).fetchall()
+
+        meal = db.execute("""
+            SELECT title
+            FROM meals
+            WHERE meal_date = ?
+        """, (today.isoformat(),)).fetchone()
+
+        result = daily_summary(
+            events,
+            chores,
+            todos,
+            meal["title"] if meal else None
+        )
+
+        db.commit()
+
+    return result
 
 
 def chore_still_eligible(reminder):
@@ -187,60 +233,77 @@ def run(dry_run=True):
 
     now = datetime.now(TIMEZONE)
 
+    init_history()
+
     reminders = get_reminders(now)
 
     devices = get_devices()
 
     print("Scheduler time:", now.isoformat())
-    print("Eligible reminders:", len(reminders))
+    print("Eligible shared reminders:", len(reminders))
     print("Enabled devices:", len(devices))
 
     if dry_run:
-
         print("DRY RUN: No notifications will be sent.")
 
-        for reminder in reminders:
+    summary = None
 
-            print(
-                reminder["title"],
-                "-",
-                reminder["body"]
+    for device in devices:
+
+        device_id = device["id"]
+
+        try:
+
+            with closing(connect()) as db:
+
+                with db:
+
+                    preferences = get_preferences(
+                        db, device_id
+                    )
+
+        except LookupError:
+
+            continue
+
+        personal = []
+
+        if (
+            preferences["daily_briefing"]
+            or preferences["dinner"]
+        ):
+
+            if summary is None:
+                summary = get_daily_summary(now)
+
+            personal = briefing_reminders(
+                summary, preferences, now
             )
 
-        return
-
-    init_history()
-
-    for reminder in reminders:
-
-        for device in devices:
-
-            key = reminder["key"]
-            device_id = device["id"]
-
-            try:
-
-                with closing(connect()) as db:
-
-                    with db:
-
-                        preferences = get_preferences(
-                            db, device_id
-                        )
-
-            except LookupError:
-
-                continue
+        for reminder in reminders + personal:
 
             if not notification_allowed(
                 reminder.get("category", "milestones"),
                 preferences,
                 datetime.now(TIMEZONE)
             ):
-
                 continue
 
             if not chore_still_eligible(reminder):
+                continue
+
+            key = reminder["key"]
+
+            if dry_run:
+
+                print(
+                    device["device_name"],
+                    "|",
+                    reminder["title"],
+                    "-",
+                    reminder["body"]
+                )
+
                 continue
 
             if not claim_reminder(

@@ -1,0 +1,90 @@
+.nv-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.nv-panel h2 {
+    font-size: 17px;
+    margin: 8px 0 16px;
+}
+
+.nv-panel label {
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+    margin: 12px 0;
+}
+
+.nv-panel input:not([type="checkbox"]) {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--background);
+    color: var(--text);
+    font-size: 16px;
+}
+
+.nv-panel .nv-switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 44px;
+    margin: 0;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-weight: 500;
+}
+
+.nv-switch input {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 auto;
+    accent-color: var(--accent);
+}
+
+.nv-panel button {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin: 5px 0;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+}
+
+.nv-panel button[type="submit"],
+#nv-enable {
+    background: var(--accent);
+    color: var(--accent-text);
+    border-color: var(--accent);
+}
+
+.nv-panel button:disabled {
+    opacity: 0.5;
+}
+
+#nv-status {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#nv-quiet-times {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+[data-page="notifications"] [hidden] {
+    display: none !important;
+}
