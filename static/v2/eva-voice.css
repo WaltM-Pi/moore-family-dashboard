@@ -1,0 +1,117 @@
+.ev-mic {
+    flex-shrink: 0;
+    align-self: stretch;
+    width: 46px;
+    min-height: 44px;
+    display: grid;
+    place-items: center;
+    background: var(--accent);
+    color: var(--accent-text);
+    border: 1px solid var(--accent);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.ev-mic svg {
+    width: 23px;
+    height: 23px;
+}
+
+.ev-mic.is-listening {
+    background: #b91c1c;
+    border-color: #b91c1c;
+    color: #ffffff;
+    animation: ev-mic-pulse 1.4s infinite;
+}
+
+@keyframes ev-mic-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.65; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ev-mic.is-listening {
+        animation: none;
+    }
+}
+
+.ev-voice-status {
+    font-size: 12px;
+    line-height: 1.5;
+    color: var(--muted);
+    margin: 8px 0;
+}
+
+.ev-voice-status:empty {
+    display: none;
+}
+
+.ev-voice-controls {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.ev-read-aloud {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 11px;
+}
+
+.ev-voice-settings {
+    padding: 16px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 4px;
+}
+
+.ev-voice-settings[hidden] {
+    display: none !important;
+}
+
+.ev-voice-settings h2 {
+    font-size: 18px;
+    margin-top: 0;
+}
+
+.ev-voice-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 14px;
+}
+
+.ev-voice-option input {
+    accent-color: var(--accent);
+    width: 20px;
+    height: 20px;
+}
+
+.ev-voice-field {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+
+.ev-voice-field select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 4px;
+    font-size: 16px;
+}
+
+.ev-voice-field input[type="range"] {
+    accent-color: var(--accent);
+    width: 100%;
+}
+
+.ev-voice-settings .muted {
+    font-size: 12px;
+    line-height: 1.5;
+}

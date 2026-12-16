@@ -345,6 +345,9 @@
 
             remember("assistant", message);
 
+            window.evaVoiceV2?.speak(message);
+
+
             updateControls();
 
             scrollConversation();
@@ -545,6 +548,8 @@
 
         updateControls();
 
+        window.evaVoiceV2?.stopSpeaking();
+
         addMessage("user", message);
 
         input.value = "";
@@ -587,6 +592,13 @@
 
             remember("user", message);
             remember("assistant", reply);
+
+            window.evaVoiceV2?.addPlayback(
+                bubble, reply
+            );
+
+            window.evaVoiceV2?.speak(reply);
+
 
             const actions = Array.isArray(result.actions)
                 ? result.actions
@@ -660,6 +672,8 @@
     find("#ev-clear").onclick = () => {
 
         if (busy || pendingApproval) return;
+
+        window.evaVoiceV2?.stopSpeaking();
 
         conversation = [];
         messages.replaceChildren();
