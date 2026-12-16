@@ -842,6 +842,31 @@
                     );
                 }
 
+                if (meal) {
+
+                    details.appendChild(
+                        button(
+                            "Save to recipe book",
+                            () => {
+
+                                if (busy || loading) return;
+
+                                try {
+
+                                    window.familyRecipesV2
+                                        .openFromMeal(meal);
+
+                                } catch (error) {
+
+                                    status.textContent =
+                                        error.message;
+                                }
+                            },
+                            "mv-secondary"
+                        )
+                    );
+                }
+
                 card.appendChild(details);
             }
 
