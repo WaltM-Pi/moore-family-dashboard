@@ -1,0 +1,258 @@
+.mv-heading,
+.mv-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.mv-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    padding: 4px;
+    margin: 22px 0;
+    background: var(--border);
+    border-radius: 5px;
+}
+
+.mv-tabs button {
+    min-height: 42px;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 650;
+}
+
+.mv-tabs button[aria-pressed="true"] {
+    background: var(--surface);
+    color: var(--text);
+}
+
+.mv-toolbar {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 10px;
+    margin: 20px 0 10px;
+}
+
+.mv-toolbar h2 {
+    text-align: center;
+    font-size: 17px;
+    margin: 0;
+}
+
+.mv-toolbar button,
+.mv-secondary,
+.mv-primary {
+    min-height: 44px;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 650;
+    font-size: 14px;
+}
+
+.mv-toolbar button {
+    font-size: 25px;
+    padding: 4px;
+}
+
+.mv-primary {
+    background: var(--accent);
+    color: var(--accent-text, white);
+    border-color: var(--accent);
+    width: 100%;
+}
+
+#mv-current {
+    display: block;
+    margin: 0 auto 20px;
+}
+
+.mv-featured {
+    margin: 20px 0 28px;
+    padding: 22px;
+    background: var(--accent);
+    color: var(--accent-text, white);
+    border-radius: 5px;
+}
+
+.mv-eyebrow {
+    font-size: 11px;
+    font-weight: 650;
+    letter-spacing: 1px;
+}
+
+.mv-featured h2 {
+    font-size: 25px;
+    line-height: 1.25;
+    letter-spacing: -0.7px;
+    margin: 12px 0;
+    overflow-wrap: anywhere;
+}
+
+.mv-featured p {
+    font-size: 13px;
+    opacity: 0.9;
+}
+
+.mv-featured-button {
+    background: transparent;
+    color: inherit;
+    border: 1px solid currentColor;
+    border-radius: 3px;
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 650;
+    margin-top: 10px;
+}
+
+.mv-section-heading {
+    margin: 20px 0 12px;
+}
+
+.mv-section-heading h2 {
+    margin: 0;
+}
+
+.mv-day {
+    border-bottom: 1px solid var(--border);
+    padding: 5px 0;
+}
+
+.mv-day-header {
+    width: 100%;
+    min-height: 78px;
+    padding: 8px 0;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    text-align: left;
+    background: transparent;
+    color: var(--text);
+    border: 0;
+}
+
+.mv-date-badge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    width: 49px;
+    height: 54px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.mv-date-badge span {
+    font-size: 10px;
+    font-weight: 650;
+}
+
+.mv-date-badge strong {
+    font-size: 21px;
+}
+
+.mv-today .mv-date-badge {
+    background: var(--accent);
+    color: var(--accent-text, white);
+    border-color: var(--accent);
+}
+
+.mv-day-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.mv-day-info strong {
+    font-size: 15px;
+    font-weight: 650;
+}
+
+.mv-day-info .muted {
+    margin: 0;
+    font-size: 12px;
+}
+
+.mv-chevron {
+    color: var(--muted);
+    font-size: 23px;
+    padding: 0 4px;
+}
+
+.mv-meal-details {
+    border-left: 2px solid var(--accent);
+    padding: 8px 12px 14px;
+    margin: 0 0 12px 10px;
+    background: var(--surface);
+}
+
+.mv-ingredient {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    margin: 0;
+    padding: 8px 0;
+    font-weight: 450;
+    border-bottom: 1px solid var(--border);
+}
+
+.mv-ingredient input {
+    width: 21px;
+    height: 21px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+}
+
+.mv-ingredient-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.mv-ingredient-status {
+    color: #39866b;
+    font-size: 12px;
+    font-weight: 650;
+}
+
+:root[data-theme="dark"] .mv-ingredient-status {
+    color: #86efac;
+}
+
+.mv-meal-details .mv-secondary {
+    width: 100%;
+    margin-top: 12px;
+}
+
+#mv-status {
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 550;
+}
+
+#mv-status:empty {
+    display: none;
+}
+
+[data-page="meals"] button:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
