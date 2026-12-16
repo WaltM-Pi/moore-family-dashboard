@@ -3,6 +3,7 @@ from contextlib import closing
 from zoneinfo import ZoneInfo
 
 from calendar_engine import expand_calendar
+from eva_memory import memory_context
 
 TIMEZONE = ZoneInfo("America/New_York")
 
@@ -142,6 +143,8 @@ def household_context(connection_factory, now=None):
             LIMIT 30
         """) if "meal_preferences" in tables else []
 
+        memories = memory_context(db)
+
     tonight = next(
         (
             meal["title"]
@@ -153,6 +156,7 @@ def household_context(connection_factory, now=None):
 
     return {
         "timezone": "America/New_York",
+        "household_memories": memories,
         "today": today.isoformat(),
         "weekday": today.strftime("%A"),
         "local_time": now.strftime("%H:%M"),

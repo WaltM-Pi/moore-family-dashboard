@@ -136,6 +136,49 @@ def execute_event(conn, payload):
     }
 
 
+def execute_memory_save(conn, payload):
+
+    from eva_memory import save_memory
+
+    result = save_memory(
+        conn,
+        payload["title"],
+        payload["category"]
+    )
+
+    return {
+        "id": result["id"]
+    }
+
+
+def execute_memory_forget(conn, payload):
+
+    from eva_memory import (
+        initialize_memory,
+        delete_memory
+    )
+
+    initialize_memory(conn)
+
+    row = conn.execute("""
+        SELECT content FROM eva_memories
+        WHERE id = ?
+    """, (payload["memory_id"],)).fetchone()
+
+    if row is None:
+        raise LookupError("Memory no longer exists")
+
+    if row["content"] != payload["title"]:
+        raise ValueError("Memory has changed. Ask EVA again.")
+
+    delete_memory(conn, payload["memory_id"])
+
+    return {
+        "id": payload["memory_id"],
+        "deleted": True
+    }
+
+
 def execute_batch(conn, execution_id, proposals):
 
     if (
@@ -193,7 +236,9 @@ def execute_batch(conn, execution_id, proposals):
     handlers = {
         "grocery": execute_grocery,
         "todo": execute_todo,
-        "event": execute_event
+        "event": execute_event,
+        "memory_save": execute_memory_save,
+        "memory_forget": execute_memory_forget
     }
 
     results = []

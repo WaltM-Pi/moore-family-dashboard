@@ -1,6 +1,7 @@
 from atlas_engine import respond
 from atlas_cloud import cloud_respond
 from eva_household import household_reply
+from eva_memory_commands import memory_reply
 
 from eva_actions import (
     requires_cloud,
@@ -11,6 +12,14 @@ from eva_actions import (
 def assistant_respond(message, connection_factory, history=None):
 
     if isinstance(message, str) and len(message) <= 3000:
+
+        memory = memory_reply(
+            message,
+            connection_factory
+        )
+
+        if memory is not None:
+            return memory
 
         household = household_reply(
             message,

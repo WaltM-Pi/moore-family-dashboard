@@ -174,4 +174,111 @@ def create_atlas_blueprint(connection_factory, responder=respond):
 
         return response
 
+    @api.route(
+        "/api/eva/memories",
+        methods=["GET", "POST"]
+    )
+    @api.route(
+        "/api/eva/memories/<int:memory_id>",
+        methods=["PUT", "DELETE"]
+    )
+    def manage_eva_memories(memory_id=None):
+
+        from contextlib import closing
+        from eva_memory import (
+            list_memories,
+            save_memory,
+            update_memory,
+            delete_memory
+        )
+
+        if request.method != "GET":
+
+            trusted = {
+                "https://raspberrypi.taildf0808.ts.net",
+                "http://raspberrypi.local:5000"
+            }
+
+            if request.headers.get("Origin") not in trusted:
+
+                return jsonify(
+                    error="Untrusted origin"
+                ), 403
+
+        data = {}
+
+        if request.method in ("POST", "PUT"):
+
+            if not request.is_json:
+
+                return jsonify(
+                    error="JSON required"
+                ), 415
+
+            if (
+                request.content_length is None
+                or request.content_length > 8192
+            ):
+
+                return jsonify(
+                    error="Invalid request size"
+                ), 413
+
+            data = request.get_json(silent=True)
+
+            if not isinstance(data, dict):
+
+                return jsonify(
+                    error="Invalid memory data"
+                ), 400
+
+        try:
+
+            with closing(connection_factory()) as conn:
+
+                conn.execute("BEGIN IMMEDIATE")
+
+                if request.method == "GET":
+
+                    result = list_memories(conn)
+
+                elif request.method == "POST":
+
+                    result = save_memory(
+                        conn,
+                        data.get("content"),
+                        data.get("category", "General")
+                    )
+
+                elif request.method == "PUT":
+
+                    result = update_memory(
+                        conn,
+                        memory_id,
+                        data.get("content"),
+                        data.get("category", "General")
+                    )
+
+                else:
+
+                    delete_memory(conn, memory_id)
+
+                    result = {"success": True}
+
+                conn.commit()
+
+        except ValueError as error:
+
+            return jsonify(error=str(error)), 400
+
+        except LookupError as error:
+
+            return jsonify(error=str(error)), 404
+
+        response = jsonify(result)
+
+        response.headers["Cache-Control"] = "no-store"
+
+        return response
+
     return api

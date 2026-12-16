@@ -203,6 +203,14 @@
             return "One-time household task";
         }
 
+        if (action.kind === "memory_save") {
+            return "Save household memory";
+        }
+
+        if (action.kind === "memory_forget") {
+            return "Remove household memory";
+        }
+
         throw new Error("Unsupported action");
     }
 
@@ -341,11 +349,23 @@
                     }
 
                     const titles = result.results
-                        .map(item => `• ${item.title}`)
+                        .map(item => {
+                            if (item.kind === "memory_save") {
+                                return `• Remembered: ${item.title}`;
+                            }
+
+                            if (item.kind === "memory_forget") {
+                                return `• Removed memory: ${item.title}`;
+                            }
+
+                            return `• ${item.title}`;
+                        })
                         .join("\n");
 
+                    window.evaMemoryV2?.refresh();
+
                     finish(
-                        `${result.saved_count} changes saved.\n`
+                        `${result.saved_count} approved changes completed.\n`
                         + titles
                     );
 

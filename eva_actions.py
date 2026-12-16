@@ -68,6 +68,38 @@ def validate_action(action, today=None):
 
     kind = action.get("kind")
 
+    if kind in ("memory_save", "memory_forget"):
+
+        from eva_memory import validate_memory
+
+        title, category = validate_memory(
+            action.get("title"),
+            action.get("category", "General")
+        )
+
+        payload = {"title": title}
+
+        if kind == "memory_save":
+
+            payload["category"] = category
+            description = f"Remember: {title}?"
+
+        else:
+
+            memory_id = action.get("memory_id")
+
+            if type(memory_id) is not int or memory_id < 1:
+                raise ValueError("Invalid memory ID")
+
+            payload["memory_id"] = memory_id
+            description = f"Forget: {title}?"
+
+        return {
+            "kind": kind,
+            "description": description,
+            "payload": payload
+        }
+
     title = clean_title(action.get("title"))
 
     if kind == "grocery":
