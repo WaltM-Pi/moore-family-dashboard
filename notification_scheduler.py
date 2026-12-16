@@ -12,6 +12,11 @@ from zoneinfo import ZoneInfo
 
 from calendar_engine import expand_calendar
 
+from notification_preferences import (
+    get_preferences,
+    notification_allowed
+)
+
 from notification_engine import (
     connect,
     init_notifications,
@@ -85,6 +90,7 @@ def get_reminders(now):
         )
 
         reminders.append({
+            "category": "milestones",
             "key": (
                 f'{category}:{event["id"]}:{today}'
             ),
@@ -181,6 +187,28 @@ def run(dry_run=True):
 
             key = reminder["key"]
             device_id = device["id"]
+
+            try:
+
+                with closing(connect()) as db:
+
+                    with db:
+
+                        preferences = get_preferences(
+                            db, device_id
+                        )
+
+            except LookupError:
+
+                continue
+
+            if not notification_allowed(
+                reminder.get("category", "milestones"),
+                preferences,
+                datetime.now(TIMEZONE)
+            ):
+
+                continue
 
             if not claim_reminder(
                 key, device_id, now

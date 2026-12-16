@@ -199,7 +199,13 @@ def protect_registered_devices():
 
     route = request.path.rsplit("/", 1)[-1]
 
-    if route not in ("subscribe", "test", "unsubscribe"):
+    if route not in (
+        "subscribe",
+        "test",
+        "unsubscribe",
+        "preferences",
+        "save-preferences"
+    ):
         return
 
     data = request.get_json(silent=True)
@@ -259,3 +265,106 @@ def protect_registered_devices():
 
             _test_times[endpoint] = now
 
+
+# INDIVIDUAL DEVICE NOTIFICATION PREFERENCES
+
+def authorized_preference_device(db, subscription):
+
+    validate_subscription(subscription)
+
+    row = db.execute("""
+        SELECT id, device_name, subscription
+        FROM subscriptions
+        WHERE endpoint = ?
+          AND enabled = 1
+    """, (subscription["endpoint"],)).fetchone()
+
+    if row is None:
+        raise PermissionError("Device not registered")
+
+    stored = json.loads(row["subscription"])
+
+    if not all(
+        hmac.compare_digest(
+            stored["keys"][key].encode(),
+            subscription["keys"][key].encode()
+        )
+        for key in ("p256dh", "auth")
+    ):
+        raise PermissionError(
+            "Subscription authorization failed"
+        )
+
+    return row
+
+
+def preference_request(save=False):
+
+    from notification_preferences import (
+        get_preferences,
+        save_preferences
+    )
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify(error="Invalid request"), 400
+
+    subscription = data.get("subscription")
+
+    try:
+
+        init_notifications()
+
+        with closing(connect()) as db:
+
+            db.execute("BEGIN IMMEDIATE")
+
+            device = authorized_preference_device(
+                db, subscription
+            )
+
+            if save:
+
+                preferences = save_preferences(
+                    db,
+                    device["id"],
+                    data.get("preferences")
+                )
+
+            else:
+
+                preferences = get_preferences(
+                    db, device["id"]
+                )
+
+            db.commit()
+
+            return jsonify(
+                device_name=device["device_name"],
+                preferences=preferences
+            )
+
+    except PermissionError as error:
+
+        return jsonify(error=str(error)), 403
+
+    except LookupError as error:
+
+        return jsonify(error=str(error)), 404
+
+    except (ValueError, TypeError) as error:
+
+        return jsonify(error=str(error)), 400
+
+
+@notification_api.post("/preferences")
+def read_device_preferences():
+
+    return preference_request()
+
+
+@notification_api.post("/save-preferences")
+def write_device_preferences():
+
+    return preference_request(save=True)
