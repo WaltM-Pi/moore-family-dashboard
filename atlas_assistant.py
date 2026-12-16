@@ -85,6 +85,13 @@ def assistant_respond(message, connection_factory, history=None):
                 connection_factory
             )
 
+            from eva_generated_meals import prepare_generated_meals
+
+            actions = prepare_generated_meals(
+                actions,
+                connection_factory
+            )
+
         except (ValueError, LookupError) as error:
 
             return {
@@ -106,6 +113,17 @@ def assistant_respond(message, connection_factory, history=None):
             "ai_requests": cloud["ai_requests"],
             "actions": actions
         }
+
+        if any(
+            item["kind"] == "generated_meal"
+            for item in actions
+        ):
+
+            result["reply"] = (
+                "Your meal proposals are ready. "
+                "Review the recipes and approve the "
+                "changes you want to save."
+            )
 
         if len(actions) == 1:
 

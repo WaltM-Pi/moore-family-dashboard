@@ -92,35 +92,38 @@ def reserve_request():
     return True
 
 
-@meal_ai.route("/api/meals/generate", methods=["POST"])
-def generate_recipe():
-    data = request.get_json(silent=True) or {}
+class RecipeGenerationError(Exception):
 
-    title = data.get("title", "")
-    servings = data.get("servings", 3)
+    def __init__(self, message, status=400):
+
+        super().__init__(message)
+        self.status = status
+
+
+def generate_recipe_data(title, servings=3):
 
     if not isinstance(title, str):
-        return jsonify(error="Invalid meal name."), 400
+        raise RecipeGenerationError('Invalid meal name.', 400)
 
     title = title.strip()
 
     if not title or len(title) > 200:
-        return jsonify(error="Enter a valid meal name."), 400
+        raise RecipeGenerationError('Enter a valid meal name.', 400)
 
     if type(servings) is not int or not 1 <= servings <= 12:
-        return jsonify(error="Choose 1 to 12 servings."), 400
+        raise RecipeGenerationError('Choose 1 to 12 servings.', 400)
 
     api_key = os.getenv("OPENAI_API_KEY")
 
     if not api_key:
-        return jsonify(error="API key not configured."), 503
+        raise RecipeGenerationError('API key not configured.', 503)
 
     if not generation_lock.acquire(blocking=False):
-        return jsonify(error="EVA is already generating a recipe."), 429
+        raise RecipeGenerationError('EVA is already generating a recipe.', 429)
 
     try:
         if not reserve_request():
-            return jsonify(error="Daily AI request limit reached."), 429
+            raise RecipeGenerationError('Daily AI request limit reached.', 429)
 
         payload = {
             "model": MODEL,
@@ -181,19 +184,19 @@ def generate_recipe():
         )
 
         if response.status_code == 401:
-            return jsonify(error="API key authentication failed."), 502
+            raise RecipeGenerationError('API key authentication failed.', 502)
 
         if response.status_code == 429:
-            return jsonify(error="Check API credits or rate limits."), 503
+            raise RecipeGenerationError('Check API credits or rate limits.', 503)
 
         if not response.ok:
             print("OpenAI request failed:", response.status_code, response.text, flush=True)
-            return jsonify(error="EVA could not generate the recipe."), 502
+            raise RecipeGenerationError('EVA could not generate the recipe.', 502)
 
         result = response.json()
 
         if result.get("status") != "completed":
-            return jsonify(error="Recipe generation was incomplete."), 502
+            raise RecipeGenerationError('Recipe generation was incomplete.', 502)
 
         output = "".join(
             content["text"]
@@ -260,13 +263,38 @@ def generate_recipe():
 
         recipe["notes"] = recipe["notes"].strip()[:10000]
 
-        return jsonify(recipe)
+        return recipe
 
     except requests.Timeout:
-        return jsonify(error="EVA timed out. Please try again."), 504
+        raise RecipeGenerationError('EVA timed out. Please try again.', 504)
 
     except (requests.RequestException, ValueError, KeyError, TypeError, sqlite3.Error):
-        return jsonify(error="Unable to generate recipe."), 502
+        raise RecipeGenerationError('Unable to generate recipe.', 502)
 
     finally:
         generation_lock.release()
+
+
+@meal_ai.route("/api/meals/generate", methods=["POST"])
+def generate_recipe():
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+
+        return jsonify(error="Invalid recipe request."), 400
+
+    try:
+
+        recipe = generate_recipe_data(
+            data.get("title", ""),
+            data.get("servings", 3)
+        )
+
+        return jsonify(recipe)
+
+    except RecipeGenerationError as error:
+
+        return jsonify(
+            error=str(error)
+        ), error.status

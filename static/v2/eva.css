@@ -205,3 +205,23 @@
     font-weight: 600;
     color: var(--accent);
 }
+
+.ev-recipe-preview {
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0 14px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.ev-recipe-preview summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.ev-recipe-preview h4 {
+    margin-bottom: 8px;
+}
+
+.ev-recipe-preview li {
+    margin-bottom: 8px;
+}

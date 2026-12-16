@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from eva_actions import validate_actions
 
 from eva_recipe_actions import execute_recipe_schedule
+from eva_generated_meals import execute_generated_meal
 
 from grocery_edit import (
     merge_manual_grocery,
@@ -241,7 +242,8 @@ def execute_batch(conn, execution_id, proposals):
         "event": execute_event,
         "memory_save": execute_memory_save,
         "memory_forget": execute_memory_forget,
-        "recipe_schedule": execute_recipe_schedule
+        "recipe_schedule": execute_recipe_schedule,
+        "generated_meal": execute_generated_meal
     }
 
     results = []

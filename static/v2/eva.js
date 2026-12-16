@@ -145,7 +145,7 @@
 
         const timeout = setTimeout(
             () => controller.abort(),
-            45000
+            route === "/api/atlas/chat" ? 480000 : 45000
         );
 
         try {
@@ -203,7 +203,10 @@
             return "One-time household task";
         }
 
-        if (action.kind === "recipe_schedule") {
+        if (
+            action.kind === "recipe_schedule" ||
+            action.kind === "generated_meal"
+        ) {
 
             return `${p.meal_date} · ${p.servings} servings · ` +
                 (p.generate_groceries
@@ -259,6 +262,64 @@
 
             row.append(check, info);
             panel.appendChild(row);
+
+            if (
+                action.kind === "generated_meal" &&
+                action.payload.recipe
+            ) {
+
+                const recipe = action.payload.recipe;
+
+                const details = el(
+                    "details", "", "ev-recipe-preview"
+                );
+
+                details.append(
+                    el("summary", "Review full recipe"),
+                    el(
+                        "p",
+                        `${recipe.servings} servings · ` +
+                        `${recipe.prep_time + recipe.cook_time} minutes`
+                    ),
+                    el("h4", "Ingredients")
+                );
+
+                for (const ingredient of recipe.ingredients) {
+
+                    details.appendChild(
+                        el(
+                            "p",
+                            `${ingredient.name} — ${ingredient.quantity}`
+                        )
+                    );
+                }
+
+                details.appendChild(
+                    el("h4", "Cooking instructions")
+                );
+
+                const steps = el("ol");
+
+                for (const step of recipe.steps) {
+
+                    steps.appendChild(
+                        el("li", step)
+                    );
+                }
+
+                details.appendChild(steps);
+
+                if (recipe.notes) {
+
+                    details.append(
+                        el("h4", "Recipe notes"),
+                        el("p", recipe.notes)
+                    );
+                }
+
+                panel.appendChild(details);
+            }
+
 
             checks.push(check);
         }
@@ -373,7 +434,9 @@
                     window.evaMemoryV2?.refresh();
 
                     if (result.results.some(
-                        item => item.kind === "recipe_schedule"
+                        item =>
+                            item.kind === "recipe_schedule" ||
+                            item.kind === "generated_meal"
                     )) {
 
                         try {

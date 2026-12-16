@@ -104,7 +104,7 @@ def create_atlas_blueprint(connection_factory, responder=respond):
 
         if (
             request.content_length is None
-            or request.content_length > 65536
+            or request.content_length > 524288
         ):
 
             return jsonify(

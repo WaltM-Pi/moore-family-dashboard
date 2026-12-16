@@ -21,7 +21,7 @@ ACTION_SCHEMA = {
     "properties": {
         "kind": {
             "type": "string",
-            "enum": ["grocery", "todo", "event", "recipe_schedule"]
+            "enum": ["grocery", "todo", "event", "recipe_schedule", "generated_meal"]
         },
         "title": {"type": "string"},
         "quantity": {"type": "number"},
@@ -68,6 +68,12 @@ def validate_action(action, today=None):
         raise ValueError("Invalid action")
 
     kind = action.get("kind")
+
+    if kind == "generated_meal":
+
+        from eva_generated_meals import validate_generated_action
+
+        return validate_generated_action(action, today)
 
     if kind == "recipe_schedule":
 
