@@ -1,0 +1,743 @@
+(() => {
+
+    const page = document.querySelector('[data-page="tasks"]');
+
+    if (!page) return;
+
+    const API = "/api/chores";
+    const TODO = "/api/lists/todo";
+
+    let chores = [];
+    let todos = [];
+    let templates = [];
+    let history = [];
+
+    let view = "today";
+    let busy = false;
+    let loading = false;
+
+    const days = [
+        "Monday", "Tuesday", "Wednesday",
+        "Thursday", "Friday", "Saturday", "Sunday"
+    ];
+
+    page.innerHTML = `
+        <div class="tv-heading">
+            <h1>Tasks</h1>
+            <p>Manage your household together.</p>
+        </div>
+
+        <section class="tv-progress">
+            <small>HOUSEHOLD PROGRESS</small>
+            <h2 id="tv-count">Loading...</h2>
+            <div class="tv-track">
+                <div id="tv-fill"></div>
+            </div>
+            <p id="tv-estimate"></p>
+        </section>
+
+        <nav class="tv-tabs">
+            <button data-tv-view="today">Today</button>
+            <button data-tv-view="routine">Routine</button>
+            <button data-tv-view="history">History</button>
+        </nav>
+
+        <p id="tv-status" role="status"></p>
+
+        <form id="tv-add" class="tv-add">
+            <input
+                id="tv-title"
+                placeholder="Add a one-time task..."
+                maxlength="200"
+                required
+            >
+            <button type="submit">Add</button>
+        </form>
+
+        <section id="tv-content"></section>
+
+        <button id="tv-refresh" class="tv-secondary">
+            Refresh tasks
+        </button>
+    `;
+
+    const find = selector => page.querySelector(selector);
+
+    function el(tag, text = "", className = "") {
+
+        const node = document.createElement(tag);
+
+        node.textContent = text;
+        node.className = className;
+
+        return node;
+    }
+
+    function button(label, callback, className = "") {
+
+        const control = el("button", label, className);
+
+        control.type = "button";
+        control.onclick = callback;
+
+        return control;
+    }
+
+    async function request(url, method = "GET", data) {
+
+        const options = {
+            method,
+            cache: "no-store"
+        };
+
+        if (data !== undefined) {
+
+            options.headers = {
+                "Content-Type": "application/json"
+            };
+
+            options.body = JSON.stringify(data);
+        }
+
+        const response = await fetch(url, options);
+
+        const result = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok) {
+
+            throw new Error(
+                result.error || `HTTP ${response.status}`
+            );
+        }
+
+        return result;
+    }
+
+    function status(message, error = false) {
+
+        const area = find("#tv-status");
+
+        area.textContent = message;
+
+        area.classList.toggle("tv-error", error);
+    }
+
+    function lock(value) {
+
+        busy = value;
+
+        page.querySelectorAll("button, input, select")
+            .forEach(control => {
+
+                if (value && !control.disabled) {
+
+                    control.dataset.tvLocked = "1";
+                    control.disabled = true;
+
+                } else if (
+                    !value && control.dataset.tvLocked
+                ) {
+
+                    control.disabled = false;
+                    delete control.dataset.tvLocked;
+                }
+            });
+    }
+
+    async function mutate(action, message) {
+
+        if (busy || loading) return;
+
+        lock(true);
+
+        try {
+
+            await action();
+
+            const refreshed = await load(true);
+
+            status(refreshed
+                ? message
+                : "Saved. Refresh to verify the latest records.",
+                !refreshed
+            );
+
+        } catch (error) {
+
+            status(error.message, true);
+
+            await load(true);
+
+        } finally {
+
+            lock(false);
+        }
+    }
+
+    function section(container, title, items, renderer) {
+
+        if (!items.length) return;
+
+        const group = el("section", "", "tv-group");
+
+        group.appendChild(el("h2", title));
+
+        for (const item of items) {
+            group.appendChild(renderer(item));
+        }
+
+        container.appendChild(group);
+    }
+
+    function updateProgress() {
+
+        const activeChores = chores.filter(
+            item => item.status !== "skipped"
+                && item.status !== "missed"
+        );
+
+        const completed =
+            activeChores.filter(
+                item => item.status === "completed"
+            ).length +
+            todos.filter(
+                item => Boolean(item.completed)
+            ).length;
+
+        const total = activeChores.length + todos.length;
+
+        const minutes = chores.filter(
+            item => item.status === "pending"
+        ).reduce(
+            (sum, item) => sum + item.estimated_minutes,
+            0
+        );
+
+        find("#tv-count").textContent =
+            `${completed} of ${total} complete`;
+
+        find("#tv-fill").style.width =
+            `${total ? completed / total * 100 : 0}%`;
+
+        const hours = Math.floor(minutes / 60);
+
+        const duration = hours
+            ? `${hours}h ${minutes % 60}m`
+            : `${minutes} minutes`;
+
+        find("#tv-estimate").textContent =
+            `${total - completed} remaining | ${duration} of scheduled chores`;
+    }
+
+    function choreRow(item) {
+
+        const row = el("article", "", "tv-row");
+
+        const check = document.createElement("input");
+
+        check.type = "checkbox";
+
+        check.checked = item.status === "completed";
+
+        check.setAttribute("aria-label", item.title);
+
+        check.onchange = () => {
+
+            if (busy || loading) {
+
+                check.checked =
+                    item.status === "completed";
+
+                return;
+            }
+
+            const desired = check.checked;
+
+            mutate(
+                () => request(
+                    `${API}/occurrences/${item.id}`,
+                    "PATCH",
+                    {
+                        status: desired
+                            ? "completed"
+                            : "pending"
+                    }
+                ),
+                desired ? "Chore completed." : "Chore reopened."
+            );
+        };
+
+        const info = el("div", "", "tv-detail");
+
+        const title = el("strong", item.title);
+
+        if (item.status === "completed") {
+            title.classList.add("tv-done");
+        }
+
+        const details = [
+            item.category,
+            `${item.estimated_minutes} min`,
+            item.assigned_to
+        ];
+
+        if (item.maintenance_check) {
+            details.push("Inspection only");
+        }
+
+        if (item.overdue) {
+            details.push(`Overdue since ${item.due_date}`);
+        }
+
+        if (item.reminder_time) {
+            details.push(`Reminder ${item.reminder_time}`);
+        }
+
+        info.append(
+            title,
+            el("small", details.join(" · "))
+        );
+
+        if (item.status === "skipped") {
+
+            check.disabled = true;
+
+            info.appendChild(el("small", "Skipped"));
+
+            info.appendChild(button(
+                "Reopen",
+                () => mutate(
+                    () => request(
+                        `${API}/occurrences/${item.id}`,
+                        "PATCH",
+                        {status: "pending"}
+                    ),
+                    "Chore reopened."
+                ),
+                "tv-text-button"
+            ));
+
+        } else if (item.status === "pending") {
+
+            info.appendChild(button(
+                "Skip this occurrence",
+                () => mutate(
+                    () => request(
+                        `${API}/occurrences/${item.id}`,
+                        "PATCH",
+                        {status: "skipped"}
+                    ),
+                    "Chore skipped."
+                ),
+                "tv-text-button"
+            ));
+        }
+
+        row.append(check, info);
+
+        return row;
+    }
+
+    function todoRow(item) {
+
+        const row = el("article", "", "tv-row");
+
+        const check = document.createElement("input");
+
+        check.type = "checkbox";
+        check.checked = Boolean(item.completed);
+
+        check.setAttribute("aria-label", item.title);
+
+        check.onchange = () => {
+
+            if (busy || loading) {
+
+                check.checked = Boolean(item.completed);
+
+                return;
+            }
+
+            const desired = check.checked;
+
+            mutate(
+                () => request(
+                    `${TODO}/${item.id}`,
+                    "PATCH",
+                    {completed: desired}
+                ),
+                "Task updated."
+            );
+        };
+
+        const info = el("div", "", "tv-detail");
+
+        const title = el("strong", item.title);
+
+        if (item.completed) {
+            title.classList.add("tv-done");
+        }
+
+        info.append(
+            title,
+            el("small", "One-time task")
+        );
+
+        const confirmation = el("div");
+
+        confirmation.hidden = true;
+
+        confirmation.append(
+            el("p", "Remove this task permanently?"),
+            button("Remove", () => mutate(
+                () => request(
+                    `${TODO}/${item.id}`,
+                    "DELETE"
+                ),
+                "Task removed."
+            )),
+            button("Cancel", () => {
+                confirmation.hidden = true;
+            })
+        );
+
+        info.append(
+            button("Remove task", () => {
+                confirmation.hidden = false;
+            }, "tv-text-button"),
+            confirmation
+        );
+
+        row.append(check, info);
+
+        return row;
+    }
+
+    function templateRow(item) {
+
+        const row = el("article", "", "tv-row");
+
+        const info = el("div", "", "tv-detail");
+
+        let schedule = item.frequency;
+
+        if (item.frequency === "weekly") {
+
+            schedule = `Every ${days[item.weekday]}`;
+
+        } else if (item.frequency === "monthly") {
+
+            schedule = `Monthly · Day ${item.month_day}`;
+
+        } else if (item.frequency === "quarterly") {
+
+            schedule =
+                `Quarterly · Month ${item.quarter_month}, ` +
+                `day ${item.month_day}`;
+        }
+
+        const details = [
+            schedule,
+            `${item.estimated_minutes} min`,
+            item.assigned_to
+        ];
+
+        if (item.maintenance_check) {
+            details.push("Inspection only");
+        }
+
+        if (item.reminder_time) {
+            details.push(`Reminder ${item.reminder_time}`);
+        }
+
+        if (!item.enabled) {
+            details.push("Disabled");
+        }
+
+        info.append(
+            el("strong", item.title),
+            el("small", details.join(" · "))
+        );
+
+        row.appendChild(info);
+
+        return row;
+    }
+
+    function historyRow(item) {
+
+        const row = el("article", "", "tv-row");
+
+        const info = el("div", "", "tv-detail");
+
+        info.append(
+            el("strong", item.title),
+            el("small",
+                `${item.due_date} · ${item.status}`
+            )
+        );
+
+        if (item.completed_at) {
+
+            const when = new Date(item.completed_at);
+
+            info.appendChild(el("small",
+                `Completed ${when.toLocaleString(
+                    "en-US",
+                    {timeZone: "America/New_York"}
+                )}` +
+                (item.completed_by
+                    ? ` by ${item.completed_by}`
+                    : "")
+            ));
+        }
+
+        row.appendChild(info);
+
+        return row;
+    }
+
+    function render() {
+
+        updateProgress();
+
+        const content = find("#tv-content");
+
+        content.replaceChildren();
+
+        find("#tv-add").hidden = view !== "today";
+
+        page.querySelectorAll("[data-tv-view]")
+            .forEach(control => {
+
+                const active =
+                    control.dataset.tvView === view;
+
+                control.classList.toggle("active", active);
+
+                control.setAttribute(
+                    "aria-pressed",
+                    String(active)
+                );
+            });
+
+        if (view === "today") {
+
+            section(
+                content, "Overdue chores",
+                chores.filter(item => item.overdue),
+                choreRow
+            );
+
+            section(
+                content, "Today's chores",
+                chores.filter(item =>
+                    !item.overdue &&
+                    item.status === "pending"
+                ),
+                choreRow
+            );
+
+            section(
+                content, "One-time tasks",
+                todos.filter(item => !item.completed),
+                todoRow
+            );
+
+            section(
+                content, "Completed chores",
+                chores.filter(item =>
+                    item.status === "completed"
+                ),
+                choreRow
+            );
+
+            section(
+                content, "Completed tasks",
+                todos.filter(item => item.completed),
+                todoRow
+            );
+
+            section(
+                content, "Skipped today",
+                chores.filter(item =>
+                    item.status === "skipped"
+                ),
+                choreRow
+            );
+
+        } else if (view === "routine") {
+
+            section(
+                content, "Every day",
+                templates.filter(item =>
+                    item.frequency === "daily"
+                ),
+                templateRow
+            );
+
+            days.forEach((day, weekday) => {
+
+                section(
+                    content, day,
+                    templates.filter(item =>
+                        item.frequency === "weekly" &&
+                        item.weekday === weekday
+                    ),
+                    templateRow
+                );
+            });
+
+            section(
+                content, "Monthly",
+                templates.filter(item =>
+                    item.frequency === "monthly"
+                ),
+                templateRow
+            );
+
+            section(
+                content, "Quarterly",
+                templates.filter(item =>
+                    item.frequency === "quarterly"
+                ),
+                templateRow
+            );
+
+        } else {
+
+            section(
+                content, "Recent chore history",
+                history,
+                historyRow
+            );
+        }
+
+        if (!content.children.length) {
+
+            content.appendChild(el(
+                "p", "Nothing to display.", "muted"
+            ));
+        }
+    }
+
+    async function load(internal = false) {
+
+        if (loading || (busy && !internal)) return false;
+
+        loading = true;
+
+        try {
+
+            const result = await Promise.all([
+                request(`${API}/today`),
+                request(TODO),
+                view === "routine"
+                    ? request(`${API}/templates`)
+                    : Promise.resolve(templates),
+                view === "history"
+                    ? request(`${API}/history`)
+                    : Promise.resolve(history)
+            ]);
+
+            if (!result.every(Array.isArray)) {
+
+                throw new Error("Invalid task response.");
+            }
+
+            [chores, todos, templates, history] = result;
+
+            render();
+
+            return true;
+
+        } catch (error) {
+
+            status(
+                `Unable to synchronize tasks: ${error.message}`,
+                true
+            );
+
+            return false;
+
+        } finally {
+
+            loading = false;
+        }
+    }
+
+    find("#tv-add").onsubmit = async event => {
+
+        event.preventDefault();
+
+        const input = find("#tv-title");
+
+        const title = input.value.trim();
+
+        if (!title || busy || loading) return;
+
+        await mutate(
+            async () => {
+
+                await request(TODO, "POST", {title});
+
+                input.value = "";
+            },
+            "Task added."
+        );
+    };
+
+    page.querySelectorAll("[data-tv-view]")
+        .forEach(control => {
+
+            control.onclick = async () => {
+
+                if (busy || loading) return;
+
+                view = control.dataset.tvView;
+
+                status("");
+
+                render();
+
+                await load();
+            };
+        });
+
+    find("#tv-refresh").onclick = () => load();
+
+    document.querySelector(
+        '#app-navigation [data-tab="tasks"]'
+    )?.addEventListener("click", () => load());
+
+    document.addEventListener(
+        "visibilitychange",
+        () => {
+
+            if (!document.hidden && !page.hidden) {
+                load();
+            }
+        }
+    );
+
+    setInterval(() => {
+
+        if (
+            !document.hidden &&
+            !page.hidden &&
+            !page.contains(document.activeElement)
+        ) {
+
+            load();
+        }
+
+    }, 15000);
+
+    window.familyTasksV2 = {
+        refresh: () => load()
+    };
+
+    if (!page.hidden) load();
+
+})();

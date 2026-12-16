@@ -620,6 +620,15 @@ def delete_list_item(list_type, item_id):
 # ========================================
 
 
+from household_chore_api import (
+    create_household_chore_blueprint
+)
+
+app.register_blueprint(
+    create_household_chore_blueprint(get_db_connection)
+)
+
+
 @app.route("/api/groceries/history", methods=["GET"])
 def shopping_history_api():
 
