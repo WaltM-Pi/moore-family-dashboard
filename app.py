@@ -685,6 +685,11 @@ def save_meal(meal_date):
     title = data.get("title", "")
     ingredients = data.get("ingredients", [])
 
+    create_only = data.get("create_only", False)
+
+    if type(create_only) is not bool:
+        return jsonify(error="Invalid creation option"), 400
+
     supplied_details = "recipe_details" in data
     recipe_details = data.get("recipe_details")
 
@@ -737,6 +742,12 @@ def save_meal(meal_date):
             SELECT id, title FROM meals
             WHERE meal_date = ?
         """, (meal_date,)).fetchone()
+
+        if create_only and previous:
+            return jsonify(
+                error="Dinner is already scheduled for this date.",
+                code="meal_conflict"
+            ), 409
 
         conn.execute("""
             INSERT INTO meals (meal_date, title)

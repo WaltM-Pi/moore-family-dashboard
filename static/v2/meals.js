@@ -1241,6 +1241,11 @@
 
         if (busy || !discardEditor()) return;
 
+        if (window.familyEvaWeek &&
+            !window.familyEvaWeek.canChangeWeek()) return;
+
+        window.familyEvaWeek?.clear();
+
         start = shiftDate(start, offset * 7);
 
         expanded.clear();
@@ -1255,6 +1260,11 @@
         if (busy) return;
 
         if (!discardEditor()) return;
+
+        if (window.familyEvaWeek &&
+            !window.familyEvaWeek.canChangeWeek()) return;
+
+        window.familyEvaWeek?.clear();
 
         start = weekStart(todayKey());
         expanded.clear();
@@ -1366,6 +1376,9 @@
 
     window.familyMealsV2 = {
         refresh: loadWeek,
+        getWeekStart: () => start,
+        isEditing: () => !editor.hidden || busy || loading,
+        setWeeklyBusy: setBusy,
         request,
         todayKey,
         shiftDate,

@@ -475,3 +475,135 @@
     line-height: 1.6;
 }
 
+
+/* EVA WEEKLY MEAL PLANNER */
+
+.ev-week-panel {
+    padding: 18px;
+    margin: 18px 0;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    background: var(--surface);
+    border-radius: 4px;
+}
+
+.ev-week-header h2 {
+    margin: 0 0 8px;
+    font-size: 19px;
+}
+
+.ev-week-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin: 18px 0;
+}
+
+.ev-week-options label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.ev-week-options input,
+.ev-week-options select {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 44px;
+    margin-top: 6px;
+    padding: 8px;
+    color: var(--text);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    font: inherit;
+    font-size: 16px;
+}
+
+.ev-week-panel > button {
+    width: 100%;
+    margin-bottom: 8px;
+}
+
+#ev-status {
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+#ev-status:empty {
+    display: none;
+}
+
+.ev-dinner {
+    padding: 16px 0;
+    border-top: 1px solid var(--border);
+}
+
+.ev-date {
+    font-size: 11px;
+    text-transform: uppercase;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--muted);
+}
+
+.ev-selection {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 16px;
+}
+
+.ev-selection input {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+    accent-color: var(--accent);
+}
+
+.ev-dinner details {
+    padding: 12px;
+    margin: 12px 0;
+    background: var(--background);
+    border: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.ev-dinner summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.ev-dinner li {
+    margin-bottom: 12px;
+}
+
+.ev-dinner button {
+    margin: 4px 6px 4px 0;
+}
+
+.ev-photo {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.ev-photo img {
+    display: block;
+    width: 100%;
+    max-height: 240px;
+    object-fit: cover;
+    border-radius: 4px;
+    margin: 12px 0;
+}
+
+.ev-photo small {
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.ev-photo a {
+    color: var(--text);
+    text-decoration: underline;
+}
+
