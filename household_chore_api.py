@@ -170,4 +170,57 @@ def create_household_chore_blueprint(connect):
 
         return jsonify(result)
 
+    @bp.get("/rescheduled")
+    def rescheduled():
+
+        from household_chore_rescheduling import (
+            get_rescheduled_chores
+        )
+
+        with closing(connect()) as conn:
+
+            prepare(conn)
+
+            result = get_rescheduled_chores(conn)
+
+            conn.commit()
+
+        return jsonify(result)
+
+    @bp.patch("/occurrences/<int:occurrence_id>/reschedule")
+    def reschedule(occurrence_id):
+
+        from household_chore_rescheduling import (
+            reschedule_occurrence
+        )
+
+        data = request.get_json(silent=True)
+
+        if not isinstance(data, dict):
+            return jsonify(error="Invalid rescheduling data"), 400
+
+        try:
+
+            with closing(connect()) as conn:
+
+                prepare(conn)
+
+                result = reschedule_occurrence(
+                    conn,
+                    occurrence_id,
+                    data.get("date")
+                )
+
+                conn.commit()
+
+        except LookupError as error:
+
+            return jsonify(error=str(error)), 404
+
+        except ValueError as error:
+
+            return jsonify(error=str(error)), 400
+
+        return jsonify(result)
+
     return bp

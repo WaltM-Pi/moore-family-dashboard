@@ -8,6 +8,8 @@
     const TODO = "/api/lists/todo";
 
     let chores = [];
+    let rescheduled = [];
+    let editingOccurrence = null;
     let todos = [];
     let templates = [];
     let history = [];
@@ -384,6 +386,143 @@
         });
     }
 
+    function householdDate(offset = 0) {
+
+        const parts = new Intl.DateTimeFormat(
+            "en-US",
+            {
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+                timeZone: "America/New_York"
+            }
+        ).formatToParts(new Date());
+
+        const get = type => Number(
+            parts.find(part => part.type === type).value
+        );
+
+        return new Date(Date.UTC(
+            get("year"),
+            get("month") - 1,
+            get("day") + offset
+        )).toISOString().slice(0, 10);
+    }
+
+    function rescheduleControls(item) {
+
+        const container = el(
+            "div", "", "tv-reschedule"
+        );
+
+        const editor = el(
+            "div", "", "tv-reschedule-editor"
+        );
+
+        editor.hidden = true;
+
+        const label = el(
+            "label", "New scheduled date"
+        );
+
+        const input = document.createElement("input");
+
+        input.type = "date";
+        input.min = householdDate();
+        input.max = householdDate(366);
+
+        input.value =
+            item.rescheduled_date || householdDate(1);
+
+        label.appendChild(input);
+
+        const close = () => {
+
+            editor.hidden = true;
+            editingOccurrence = null;
+        };
+
+        async function save(date) {
+
+            if (busy || loading || !date) return;
+
+            await mutate(
+                async () => {
+
+                    await request(
+                        `${API}/occurrences/${item.id}/reschedule`,
+                        "PATCH",
+                        {date}
+                    );
+
+                    close();
+                },
+                "Chore rescheduled."
+            );
+        }
+
+        editor.append(
+            label,
+            button(
+                "Move to tomorrow",
+                () => save(householdDate(1)),
+                "tv-secondary"
+            ),
+            button(
+                "Save selected date",
+                () => save(input.value),
+                "tv-secondary"
+            ),
+            button(
+                "Cancel",
+                close,
+                "tv-text-button"
+            )
+        );
+
+        container.append(
+            button(
+                "Reschedule",
+                () => {
+
+                    if (
+                        busy ||
+                        loading ||
+                        editingOccurrence !== null
+                    ) return;
+
+                    editingOccurrence = item.id;
+                    editor.hidden = false;
+                },
+                "tv-text-button"
+            ),
+            editor
+        );
+
+        return container;
+    }
+
+    function rescheduledRow(item) {
+
+        const row = el("article", "", "tv-row");
+        const info = el("div", "", "tv-detail");
+
+        info.append(
+            el("strong", item.title),
+            el("small",
+                `Moved from ${item.due_date} to ${item.rescheduled_date}`
+            ),
+            el("small",
+                `${item.estimated_minutes} min · ${item.assigned_to}`
+            ),
+            rescheduleControls(item)
+        );
+
+        row.appendChild(info);
+
+        return row;
+    }
+
     function choreRow(item) {
 
         const row = el("article", "", "tv-row");
@@ -445,7 +584,11 @@
         }
 
         if (item.overdue) {
-            details.push(`Overdue since ${item.due_date}`);
+            details.push(`Overdue since ${item.effective_date || item.due_date}`);
+        }
+
+        if (item.rescheduled_date) {
+            details.push(`Moved from ${item.due_date}`);
         }
 
         if (item.reminder_time) {
@@ -477,6 +620,10 @@
             ));
 
         } else if (item.status === "pending") {
+
+            if (item.frequency !== "daily") {
+                info.appendChild(rescheduleControls(item));
+            }
 
             info.appendChild(button(
                 "Skip this occurrence",
@@ -714,6 +861,12 @@
             );
 
             section(
+                content, "Upcoming rescheduled chores",
+                rescheduled,
+                rescheduledRow
+            );
+
+            section(
                 content, "Completed chores",
                 chores.filter(item =>
                     item.status === "completed"
@@ -860,7 +1013,7 @@
 
         if (
             loading ||
-            ((busy || editingRoutine) && !internal)
+            ((busy || editingRoutine || editingOccurrence !== null) && !internal)
         ) return false;
 
         loading = true;
@@ -870,6 +1023,7 @@
             const result = await Promise.all([
                 request(`${API}/today`),
                 request(TODO),
+                request(`${API}/rescheduled`),
                 view === "routine"
                     ? request(`${API}/templates`)
                     : Promise.resolve(templates),
@@ -883,7 +1037,9 @@
                 throw new Error("Invalid task response.");
             }
 
-            [chores, todos, templates, history] = result;
+            [chores, todos, rescheduled, templates, history] = result;
+
+            editingOccurrence = null;
 
             render();
 
@@ -932,10 +1088,10 @@
 
                 if (busy || loading) return;
 
-                if (editingRoutine) {
+                if (editingRoutine || editingOccurrence !== null) {
 
                     status(
-                        "Save or cancel your routine editor first.",
+                        "Save or cancel your open editor first.",
                         true
                     );
 

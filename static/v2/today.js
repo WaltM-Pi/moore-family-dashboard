@@ -268,29 +268,115 @@
     }
 
     let taskBusy = false;
+    let taskLoading = false;
+    let taskError = "";
 
-    async function loadTasks() {
-
-        if (taskBusy) return;
+    function completionMember() {
 
         try {
 
-            const items = await request("/api/lists/todo");
+            const member = localStorage.getItem(
+                "moore-v2-household-member"
+            );
 
-            if (taskBusy) return;
+            return ["Walter", "Lily"].includes(member)
+                ? member
+                : null;
 
-            const completed = items.filter(
-                item => Number(item.completed) === 1
-            ).length;
+        } catch {
 
-            const total = items.length;
+            return null;
+        }
+    }
+
+    async function loadTasks() {
+
+        if (taskBusy || taskLoading) return;
+
+        taskLoading = true;
+
+        try {
+
+            const [todos, chores] = await Promise.all([
+                request("/api/lists/todo"),
+                request("/api/chores/today")
+            ]);
+
+            if (
+                !Array.isArray(todos) ||
+                !Array.isArray(chores)
+            ) {
+
+                throw new Error("Invalid task response");
+            }
+
+            const items = [
+                ...todos.map(item => ({
+                    ...item,
+                    kind: "todo",
+                    done: Boolean(item.completed)
+                })),
+
+                ...chores.filter(item =>
+                    ["pending", "completed"].includes(item.status)
+                ).map(item => ({
+                    ...item,
+                    kind: "chore",
+                    done: item.status === "completed"
+                }))
+            ];
+
+            const outstanding = items.filter(
+                item => !item.done
+            );
+
+            const completed =
+                items.length - outstanding.length;
+
+            const minutes = outstanding.filter(
+                item => item.kind === "chore"
+            ).reduce(
+                (sum, item) => sum + item.estimated_minutes,
+                0
+            );
+
+            const hours = Math.floor(minutes / 60);
+
+            const duration = hours
+                ? `${hours}h ${minutes % 60}m`
+                : `${minutes} min`;
+
+            function priority(item) {
+
+                if (item.overdue) return 0;
+
+                if (item.kind === "todo") return 1;
+
+                if (item.reminder_time) return 2;
+
+                if (item.frequency !== "daily") return 3;
+
+                return 4;
+            }
+
+            outstanding.sort(
+                (a, b) =>
+                    priority(a) - priority(b) ||
+                    (a.reminder_time || "")
+                        .localeCompare(b.reminder_time || "")
+            );
 
             tasks.replaceChildren();
 
-            tasks.appendChild(
+            tasks.append(
                 element("p",
-                    `${completed} of ${total} complete`,
-                    "muted")
+                    `${completed} of ${items.length} complete`,
+                    "muted"
+                ),
+                element("p",
+                    `${duration} of scheduled chores remaining`,
+                    "muted"
+                )
             );
 
             const track = element(
@@ -300,68 +386,136 @@
             const fill = element("div");
 
             fill.style.width =
-                `${total ? completed / total * 100 : 0}%`;
+                `${items.length
+                    ? completed / items.length * 100
+                    : 0}%`;
 
             track.appendChild(fill);
+
             tasks.appendChild(track);
 
-            if (!total) {
+            const feedback = element(
+                "p", taskError, "today-task-feedback"
+            );
+
+            feedback.setAttribute("role", "status");
+
+            if (taskError) {
+                tasks.appendChild(feedback);
+            }
+
+            if (!outstanding.length) {
 
                 tasks.appendChild(
-                    element("p", "No tasks added yet.", "muted")
+                    element("p",
+                        "You're all caught up!",
+                        "muted"
+                    )
                 );
             }
 
-            for (const item of items.slice(0, 5)) {
+            for (const item of outstanding.slice(0, 5)) {
 
                 const row = element(
                     "label", "", "today-task"
                 );
 
-                const checkbox = document.createElement("input");
+                const checkbox =
+                    document.createElement("input");
 
                 checkbox.type = "checkbox";
-                checkbox.checked = Number(item.completed) === 1;
 
-                const label = element("span", item.title);
+                checkbox.checked = false;
 
-                row.classList.toggle(
-                    "completed", checkbox.checked
+                const info = element(
+                    "div", "", "today-task-detail"
                 );
+
+                info.appendChild(
+                    element("span", item.title)
+                );
+
+                if (item.kind === "chore") {
+
+                    const details = [
+                        `${item.estimated_minutes} min`,
+                        item.assigned_to
+                    ];
+
+                    if (item.overdue) {
+                        details.push("Overdue");
+                    }
+
+                    if (item.reminder_time) {
+
+                        details.push(
+                            `Reminder ${formatTime(item.reminder_time)}`
+                        );
+                    }
+
+                    info.appendChild(
+                        element("small",
+                            details.join(" · "),
+                            "muted"
+                        )
+                    );
+
+                } else {
+
+                    info.appendChild(
+                        element("small",
+                            "One-time task",
+                            "muted"
+                        )
+                    );
+                }
 
                 checkbox.onchange = async () => {
 
-                    if (taskBusy) {
-                        checkbox.checked = !checkbox.checked;
+                    if (taskBusy || taskLoading) {
+
+                        checkbox.checked = false;
+
                         return;
                     }
 
-                    const desired = checkbox.checked;
-
                     taskBusy = true;
+                    taskError = "";
 
                     tasks.querySelectorAll("input")
                         .forEach(input => input.disabled = true);
 
                     try {
 
+                        const isChore =
+                            item.kind === "chore";
+
                         await request(
-                            `/api/lists/todo/${item.id}`,
+                            isChore
+                                ? `/api/chores/occurrences/${item.id}`
+                                : `/api/lists/todo/${item.id}`,
                             {
                                 method: "PATCH",
                                 headers: {
                                     "Content-Type": "application/json"
                                 },
-                                body: JSON.stringify({
-                                    completed: desired
-                                })
+                                body: JSON.stringify(
+                                    isChore
+                                        ? {
+                                            status: "completed",
+                                            completed_by: completionMember()
+                                        }
+                                        : {completed: true}
+                                )
                             }
                         );
 
                     } catch {
 
-                        checkbox.checked = !desired;
-                        alert("Unable to update task. Please try again.");
+                        checkbox.checked = false;
+
+                        taskError =
+                            "Unable to confirm completion. Refresh to verify.";
 
                     } finally {
 
@@ -374,15 +528,35 @@
                     }
                 };
 
-                row.append(checkbox, label);
+                row.append(checkbox, info);
+
                 tasks.appendChild(row);
+            }
+
+            if (outstanding.length > 5) {
+
+                tasks.appendChild(
+                    element("p",
+                        `${outstanding.length - 5} additional outstanding responsibilities`,
+                        "muted"
+                    )
+                );
             }
 
             action(tasks, "View all tasks", "tasks");
 
         } catch {
 
-            message(tasks, "Unable to load household tasks.");
+            message(
+                tasks,
+                "Unable to synchronize household tasks."
+            );
+
+            action(tasks, "View all tasks", "tasks");
+
+        } finally {
+
+            taskLoading = false;
         }
     }
 

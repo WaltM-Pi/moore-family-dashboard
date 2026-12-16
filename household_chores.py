@@ -71,6 +71,20 @@ def initialize_chores(conn):
         )
     """)
 
+    columns = {
+        row[1]
+        for row in conn.execute(
+            "PRAGMA table_info(household_chore_occurrences)"
+        )
+    }
+
+    if "rescheduled_date" not in columns:
+
+        conn.execute("""
+            ALTER TABLE household_chore_occurrences
+            ADD COLUMN rescheduled_date TEXT
+        """)
+
     conn.execute("""
         CREATE INDEX IF NOT EXISTS idx_chore_occurrence_date
         ON household_chore_occurrences(due_date, status)
@@ -232,15 +246,15 @@ def get_current_chores(conn, today=None):
     rows = conn.execute("""
         SELECT *
         FROM household_chore_occurrences
-        WHERE due_date <= ?
+        WHERE COALESCE(rescheduled_date, due_date) <= ?
           AND (
               status = 'pending'
-              OR due_date = ?
+              OR COALESCE(rescheduled_date, due_date) = ?
           )
         ORDER BY
             CASE WHEN status = 'pending'
                 THEN 0 ELSE 1 END,
-            due_date,
+            COALESCE(rescheduled_date, due_date),
             id
     """, (
         today.isoformat(),
@@ -253,9 +267,13 @@ def get_current_chores(conn, today=None):
 
         item = dict(row)
 
+        item["effective_date"] = (
+            item["rescheduled_date"] or item["due_date"]
+        )
+
         item["overdue"] = (
             item["status"] == "pending"
-            and item["due_date"] < today.isoformat()
+            and item["effective_date"] < today.isoformat()
         )
 
         result.append(item)
@@ -287,6 +305,16 @@ def update_occurrence(
 
     if row is None:
         raise LookupError("Chore not found")
+
+    effective_date = (
+        row["rescheduled_date"] or row["due_date"]
+    )
+
+    if effective_date > household_today().isoformat():
+
+        raise ValueError(
+            "This chore is scheduled for a future date."
+        )
 
     if row["status"] == "missed":
         raise ValueError(

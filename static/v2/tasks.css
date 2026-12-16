@@ -353,3 +353,35 @@
 .tv-routine-toolbar button {
     padding: 6px 0;
 }
+
+/* INDIVIDUAL CHORE RESCHEDULING */
+
+.tv-reschedule-editor {
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--background);
+}
+
+.tv-reschedule-editor label {
+    display: grid;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.tv-reschedule-editor input {
+    min-width: 0;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    font-size: 16px;
+}
+
+.tv-reschedule-editor button {
+    margin: 6px 0;
+}
