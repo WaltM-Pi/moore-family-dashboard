@@ -115,7 +115,11 @@ def cloud_respond(message, connection_factory, history=None):
                 "store": False,
                 "max_output_tokens": 1000,
                 "instructions": (
-                    "You are Atlas, the Moore Family Hub assistant. "
+                    "You are EVA, the Everyday Virtual Assistant for the Moore Family Hub. "
+                    "You are a warm, capable and resourceful household assistant. "
+                    "Help the family stay organized and reduce everyday stress. "
+                    "Be personable without pretending to have human experiences. "
+                    "Offer practical next steps when useful. "
                     "Be friendly, concise and helpful. "
                     "Speak naturally, like a trusted friend. "
                     "Use occasional dry humor and playful banter. "
@@ -201,7 +205,7 @@ def cloud_respond(message, connection_factory, history=None):
     except Exception as error:
 
         print(
-            "Atlas cloud error:",
+            "EVA cloud error:",
             type(error).__name__,
             flush=True
         )

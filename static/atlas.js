@@ -8,8 +8,8 @@
 
     launcher.type = "button";
     launcher.id = "atlas-launcher";
-    launcher.textContent = "✦ Atlas";
-    launcher.setAttribute("aria-label", "Open Atlas assistant");
+    launcher.textContent = "✦ EVA";
+    launcher.setAttribute("aria-label", "Open EVA assistant");
 
     const panel = document.createElement("dialog");
 
@@ -22,13 +22,13 @@
             <div class="atlas-avatar">✦</div>
 
             <div class="atlas-heading">
-                <h2 id="atlas-title">Atlas</h2>
+                <h2 id="atlas-title">EVA</h2>
                 <p>Moore Family Hub Assistant</p>
             </div>
 
             <button type="button"
                     id="atlas-close"
-                    aria-label="Close Atlas">×</button>
+                    aria-label="Close EVA">×</button>
 
         </div>
 
@@ -72,8 +72,8 @@
                    type="text"
                    maxlength="1000"
                    autocomplete="off"
-                   aria-label="Message Atlas"
-                   placeholder="Ask Atlas anything..."
+                   aria-label="Message EVA"
+                   placeholder="Ask EVA anything..."
                    required>
 
             <button id="atlas-send" type="submit">
@@ -120,7 +120,7 @@
         label.className = "atlas-message-label";
 
         label.textContent =
-            role === "user" ? "You" : "Atlas";
+            role === "user" ? "You" : "EVA";
 
         const content = document.createElement("div");
 
@@ -174,7 +174,7 @@
         const accepted = await familyConfirm(
             action.description,
             {
-                title: "Atlas - Confirm Action",
+                title: "EVA - Confirm Action",
                 confirmText: "Yes, add it",
                 type: "info"
             }
@@ -227,7 +227,7 @@
 
         } catch (error) {
 
-            console.warn("Atlas display refresh failed.");
+            console.warn("EVA display refresh failed.");
         }
 
         if (action.kind === "event") {
@@ -294,7 +294,7 @@
             if (!response.ok) {
 
                 throw new Error(
-                    result.error || "Atlas is unavailable."
+                    result.error || "EVA is unavailable."
                 );
             }
 
@@ -321,8 +321,8 @@
 
             label.textContent =
                 result.ai_requests > 0
-                    ? "Atlas · Cloud AI"
-                    : "Atlas · Local";
+                    ? "EVA · Cloud AI"
+                    : "EVA · Local";
 
             conversation.push(
                 {role: "user", content: message},
@@ -399,7 +399,7 @@
 
         addMessage(
             "assistant",
-            "Hi! I'm Atlas, your family assistant. "
+            "Hi! I'm EVA, your family assistant. "
             + "Ask me about dinner, groceries, "
             + "your calendar or outstanding tasks."
         );
@@ -422,11 +422,11 @@
 
     addMessage(
         "assistant",
-        "Hi! I'm Atlas, your family assistant. "
+        "Hi! I'm EVA, your family assistant. "
         + "Ask me about dinner, groceries, "
         + "your calendar or outstanding tasks."
     );
 
-    console.log("Atlas assistant ready.");
+    console.log("EVA assistant ready.");
 
 })();

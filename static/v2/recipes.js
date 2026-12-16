@@ -676,7 +676,9 @@
             recipe?.category || "Dinner";
 
         find("#rv-servings").value =
-            imported ? "" : (recipe?.servings ?? 4);
+            imported
+                ? (recipe?.servings || "")
+                : (recipe?.servings ?? 4);
 
         find("#rv-prep").value =
             recipe?.prep_time ?? 0;
@@ -1072,6 +1074,21 @@
 
             const draft =
                 window.recipeImport.convertMeal(meal);
+
+            if (meal.recipe_details) {
+
+                const details = meal.recipe_details;
+
+                draft.servings = details.servings ?? "";
+                draft.prep_time = details.prep_time;
+                draft.cook_time = details.cook_time;
+                draft.steps = details.steps || [];
+
+                draft.notes = [
+                    details.notes,
+                    draft.notes
+                ].filter(Boolean).join("\\n\\n").slice(0, 10000);
+            }
 
             document.querySelector(
                 '[data-meal-view="recipes"]'

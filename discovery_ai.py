@@ -61,7 +61,7 @@ def generate_discovery_meals():
         return jsonify({"error": "API key missing"}), 503
 
     if not generation_lock.acquire(blocking=False):
-        return jsonify({"error": "Atlas is already working"}), 409
+        return jsonify({"error": "EVA is already working"}), 409
 
     try:
 
@@ -91,7 +91,7 @@ def generate_discovery_meals():
             "store": False,
             "max_output_tokens": 4500,
             "instructions": (
-                "You are Atlas, a family dinner discovery assistant. "
+                "You are EVA, a family dinner discovery assistant. "
                 "Generate exactly 20 distinct practical dinner ideas. "
                 "Use affordable, commonly available US grocery ingredients. "
                 "Avoid existing meal titles and recent meals. "
@@ -132,14 +132,14 @@ def generate_discovery_meals():
         if not response.ok:
             print("Discovery API error:", response.status_code)
             return jsonify({
-                "error": "Atlas could not generate suggestions"
+                "error": "EVA could not generate suggestions"
             }), 502
 
         result = response.json()
 
         if result.get("status") != "completed":
             return jsonify({
-                "error": "Atlas did not finish generating meals"
+                "error": "EVA did not finish generating meals"
             }), 502
 
         output = "".join(

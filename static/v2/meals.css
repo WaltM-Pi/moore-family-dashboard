@@ -383,3 +383,95 @@
     border-color: #fca5a5;
 }
 
+
+/* EVA RECIPE GENERATION */
+
+.mv-eva-generation {
+    padding: 16px;
+    margin: 18px 0;
+    border-left: 3px solid var(--accent);
+    background: var(--background);
+}
+
+.mv-eva-generation h3 {
+    margin-top: 0;
+}
+
+.mv-eva-generation button {
+    width: 100%;
+    margin-top: 12px;
+}
+
+#mv-eva-status {
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+#mv-eva-status:empty {
+    display: none;
+}
+
+.mv-recipe-times {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+}
+
+#mv-editor textarea {
+    box-sizing: border-box;
+    display: block;
+    width: 100%;
+    padding: 12px;
+
+    background: var(--background);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: 4px;
+
+    font: inherit;
+    font-size: 16px;
+    line-height: 1.6;
+    resize: vertical;
+}
+
+.mv-cooking-mode {
+    padding: 16px;
+    margin-top: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.mv-cooking-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    padding: 16px 0;
+
+    border-bottom: 1px solid var(--border);
+    font-size: 15px;
+    line-height: 1.65;
+}
+
+.mv-cooking-step input {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    margin-top: 3px;
+    accent-color: var(--accent);
+}
+
+.mv-step-complete span {
+    text-decoration: line-through;
+    color: var(--muted);
+}
+
+.mv-cooking-notes {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+

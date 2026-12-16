@@ -5,7 +5,7 @@ aiControls.className = "meal-ai-controls";
 
 aiControls.innerHTML = `
     <div class="meal-ai-heading">
-        <h3>✦ Ask Atlas</h3>
+        <h3>✦ Ask EVA</h3>
         <p>Let AI build your ingredient list.</p>
     </div>
 
@@ -60,7 +60,7 @@ aiGenerateButton.addEventListener("click", async () => {
     hideKeyboard();
 
     aiGenerateButton.disabled = true;
-    aiGenerateButton.textContent = "Atlas is thinking...";
+    aiGenerateButton.textContent = "EVA is thinking...";
     aiRecipeStatus.textContent = "Preparing your ingredient list...";
 
     try {
@@ -97,7 +97,7 @@ aiGenerateButton.addEventListener("click", async () => {
         });
 
         aiRecipeStatus.textContent =
-            `Atlas generated ${recipe.ingredients.length} ingredients ` +
+            `EVA generated ${recipe.ingredients.length} ingredients ` +
             `for ${servings} servings. Review and save your meal.`;
 
     } catch (error) {

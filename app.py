@@ -602,6 +602,14 @@ def weather_api():
 # WEEKLY MEAL PLANNER API
 # ========================================
 
+from meal_recipe_details import (
+    initialize_meal_recipe_details,
+    validate_recipe_details,
+    save_recipe_details,
+    get_recipe_details,
+    delete_recipe_details
+)
+
 @app.route("/api/meals", methods=["GET"])
 def get_meals():
 
@@ -628,6 +636,8 @@ def get_meals():
             ORDER BY meal_date
         """, (start.isoformat(), end.isoformat())).fetchall()
 
+        initialize_meal_recipe_details(conn)
+
         result = []
 
         for meal in meals:
@@ -643,6 +653,10 @@ def get_meals():
 
             item["ingredients"] = ingredient_transfer_status(
                 conn, meal["id"], ingredients
+            )
+
+            item["recipe_details"] = get_recipe_details(
+                conn, meal["id"]
             )
 
             result.append(item)
@@ -670,6 +684,16 @@ def save_meal(meal_date):
 
     title = data.get("title", "")
     ingredients = data.get("ingredients", [])
+
+    supplied_details = "recipe_details" in data
+    recipe_details = data.get("recipe_details")
+
+    if supplied_details and recipe_details is not None:
+
+        try:
+            recipe_details = validate_recipe_details(recipe_details)
+        except ValueError as error:
+            return jsonify(error=str(error)), 400
 
     if not isinstance(title, str):
         return jsonify({"error": "Invalid meal name"}), 400
@@ -705,6 +729,15 @@ def save_meal(meal_date):
 
     with closing(get_db_connection()) as conn:
 
+        conn.execute("BEGIN IMMEDIATE")
+
+        initialize_meal_recipe_details(conn)
+
+        previous = conn.execute("""
+            SELECT id, title FROM meals
+            WHERE meal_date = ?
+        """, (meal_date,)).fetchone()
+
         conn.execute("""
             INSERT INTO meals (meal_date, title)
             VALUES (?, ?)
@@ -732,6 +765,17 @@ def save_meal(meal_date):
             (meal_id, name, quantity)
             for name, quantity in cleaned
         ])
+
+        if supplied_details:
+
+            if recipe_details is None:
+                delete_recipe_details(conn, meal_id)
+            else:
+                save_recipe_details(conn, meal_id, recipe_details)
+
+        elif previous and previous["title"] != title:
+
+            delete_recipe_details(conn, meal_id)
 
         reconcile_meal_contributions(conn, meal_id)
 
@@ -765,7 +809,12 @@ def delete_meal(meal_date):
             WHERE meal_date = ?
         """, (meal_date,)).fetchone()
 
+        initialize_meal_recipe_details(conn)
+
         if meal:
+
+            delete_recipe_details(conn, meal["id"])
+
             remove_meal_contributions(
                 conn, meal["id"]
             )
@@ -1023,7 +1072,7 @@ def identify_grocery_ingredient(item_id):
             return jsonify(error=str(error)), 429
 
         except requests.Timeout:
-            return jsonify(error="Atlas timed out"), 504
+            return jsonify(error="EVA timed out"), 504
 
         except requests.RequestException:
             return jsonify(error="AI request failed"), 502

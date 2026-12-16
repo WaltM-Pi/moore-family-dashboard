@@ -170,7 +170,7 @@ def respond(message, connection_factory):
     intent = None
 
     if re.fullmatch(
-        r"(?:hey atlas[, ]+)?"
+        r"(?:hey (?:eva|atlas)[, ]+)?"
         r"what(?:'s| is) for dinner"
         r"(?: today| tonight| tomorrow)?[?.!]?",
         normalized

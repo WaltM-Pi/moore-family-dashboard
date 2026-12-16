@@ -87,7 +87,7 @@ milestoneControls.innerHTML = `
     >
 
     <small>
-        Atlas automatically calculates the milestone each year.
+        EVA automatically calculates the milestone each year.
     </small>
 `;
 

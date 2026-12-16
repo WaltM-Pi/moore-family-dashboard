@@ -189,6 +189,20 @@ def schedule_recipe(
         for name, quantity in ingredients
     ])
 
+    from meal_recipe_details import save_recipe_details
+
+    save_recipe_details(
+        conn,
+        meal_id,
+        {
+            "servings": servings,
+            "prep_time": scaled.get("prep_time", 0),
+            "cook_time": scaled.get("cook_time", 0),
+            "steps": scaled.get("steps", []),
+            "notes": scaled.get("notes", "")
+        }
+    )
+
     reconcile(conn, meal_id)
 
     grocery_result = {

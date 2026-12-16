@@ -90,7 +90,7 @@ def suggest_ingredient(conn, name):
         raise RuntimeError("API key not configured")
 
     if not generation_lock.acquire(blocking=False):
-        raise RuntimeError("Atlas is already working")
+        raise RuntimeError("EVA is already working")
 
     try:
 
@@ -107,7 +107,7 @@ def suggest_ingredient(conn, name):
             "store": False,
             "max_output_tokens": 1000,
             "instructions": (
-                "You are Atlas, a grocery ingredient assistant. "
+                "You are EVA, a grocery ingredient assistant. "
                 "Classify the supplied ingredient using the allowed "
                 "shopping categories. Explain its product type, "
                 "appropriate measurement units, and typical packaging. "

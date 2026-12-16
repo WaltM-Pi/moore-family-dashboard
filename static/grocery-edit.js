@@ -383,16 +383,16 @@ function openGroceryEditor(item) {
         atlas.className = "grocery-atlas-section";
 
         const heading = document.createElement("h3");
-        heading.textContent = "Atlas Ingredient Assistant";
+        heading.textContent = "EVA Ingredient Assistant";
 
         const explanation = document.createElement("p");
         explanation.textContent =
-            "Unfamiliar ingredient. Ask Atlas for a suggestion.";
+            "Unfamiliar ingredient. Ask EVA for a suggestion.";
 
         const ask = document.createElement("button");
         ask.type = "button";
         ask.className = "atlas-ask-button";
-        ask.textContent = "✦ Ask Atlas";
+        ask.textContent = "✦ Ask EVA";
 
         const note = document.createElement("small");
         note.textContent =
@@ -426,7 +426,7 @@ function openGroceryEditor(item) {
                 control.disabled = true;
             });
 
-            ask.textContent = "Atlas is thinking...";
+            ask.textContent = "EVA is thinking...";
 
             try {
 
@@ -485,7 +485,7 @@ function openGroceryEditor(item) {
 
                 explanation.textContent = result.cached
                     ? "Saved suggestion — no additional API request."
-                    : "Review Atlas's suggestion before approving.";
+                    : "Review EVA's suggestion before approving.";
 
                 approve.hidden = false;
 
@@ -496,7 +496,7 @@ function openGroceryEditor(item) {
             } finally {
 
                 saving = false;
-                ask.textContent = "✦ Ask Atlas";
+                ask.textContent = "✦ Ask EVA";
 
                 controls.forEach((control, index) => {
                     control.disabled = previousStates[index];

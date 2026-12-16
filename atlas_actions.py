@@ -8,7 +8,7 @@ def propose_action(message):
     message = message.strip()
 
     message = re.sub(
-        r"^(?:hey\s+)?atlas[,\s]+",
+        r"^(?:hey\s+)?(?:eva|atlas)[,\s]+",
         "",
         message,
         flags=re.IGNORECASE

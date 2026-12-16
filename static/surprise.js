@@ -19,7 +19,7 @@ surprisePanel.innerHTML = `
 
     <div class="surprise-header">
         <div>
-            <h1>✦ Atlas Meal Discovery</h1>
+            <h1>✦ EVA Meal Discovery</h1>
             <p>Something delicious is waiting.</p>
         </div>
         <button type="button" id="surprise-close">
@@ -72,7 +72,7 @@ surprisePanel.innerHTML = `
         <div class="surprise-illustration">🍽️</div>
 
         <p class="surprise-label">
-            Atlas's dinner suggestion
+            EVA's dinner suggestion
         </p>
 
         <h2 id="surprise-title">Finding dinner...</h2>
@@ -130,7 +130,7 @@ surprisePanel.innerHTML = `
     </div>
 
     <p class="surprise-footer">
-        Powered by Atlas · Moore Family Hub
+        Powered by EVA · Moore Family Hub
     </p>
 
 </div>
@@ -416,7 +416,7 @@ document.getElementById("discovery-generate")
         button.disabled = true;
 
         discoveryStatus(
-            "Atlas is discovering new dinners. Please wait..."
+            "EVA is discovering new dinners. Please wait..."
         );
 
         try {
@@ -465,7 +465,7 @@ document.getElementById("surprise-accept")
         );
 
         if (generateButton.disabled) {
-            discoveryStatus("Atlas is already working.");
+            discoveryStatus("EVA is already working.");
             return;
         }
 

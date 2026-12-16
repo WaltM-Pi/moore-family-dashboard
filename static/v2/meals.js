@@ -224,6 +224,37 @@
                        placeholder="What are we having?"
                        required>
 
+                <section class="mv-eva-generation">
+
+                    <h3>✦ Cook with EVA</h3>
+
+                    <label for="mv-eva-servings">
+                        Servings
+                    </label>
+
+                    <input id="mv-eva-servings"
+                           type="number"
+                           min="1"
+                           max="100"
+                           step="1"
+                           placeholder="Optional">
+
+                    <button type="button"
+                            id="mv-eva-generate"
+                            class="mv-primary">
+                        Generate recipe with EVA
+                    </button>
+
+                    <p class="muted">
+                        EVA can generate complete recipes
+                        for 1–12 servings.
+                    </p>
+
+                    <p id="mv-eva-status"
+                       role="status"></p>
+
+                </section>
+
                 <h3>Ingredients</h3>
 
                 <div id="mv-ingredient-fields"></div>
@@ -233,6 +264,49 @@
                         class="mv-secondary">
                     + Add ingredient
                 </button>
+
+                <div class="mv-recipe-times">
+
+                    <label>
+                        Prep (minutes)
+                        <input id="mv-prep-time"
+                               type="number"
+                               min="0"
+                               max="10080"
+                               step="1"
+                               value="0"
+                               required>
+                    </label>
+
+                    <label>
+                        Cook (minutes)
+                        <input id="mv-cook-time"
+                               type="number"
+                               min="0"
+                               max="10080"
+                               step="1"
+                               value="0"
+                               required>
+                    </label>
+
+                </div>
+
+                <h3>Cooking instructions</h3>
+
+                <p class="muted">
+                    Enter one cooking step per line.
+                </p>
+
+                <textarea id="mv-cooking-steps"
+                          rows="8"
+                          placeholder="Cooking instructions..."></textarea>
+
+                <h3>Recipe notes</h3>
+
+                <textarea id="mv-recipe-notes"
+                          rows="4"
+                          maxlength="10000"
+                          placeholder="Tips, substitutions and leftovers..."></textarea>
 
                 <p id="mv-editor-error"
                    class="mv-error"
@@ -297,6 +371,23 @@
             meal?.title || "";
 
         find("#mv-delete-meal").hidden = !meal;
+
+        const savedDetails = meal?.recipe_details;
+
+        find("#mv-eva-servings").value =
+            savedDetails?.servings ?? "";
+
+        find("#mv-prep-time").value =
+            savedDetails?.prep_time ?? 0;
+
+        find("#mv-cook-time").value =
+            savedDetails?.cook_time ?? 0;
+
+        find("#mv-cooking-steps").value =
+            (savedDetails?.steps || []).join("\\n");
+
+        find("#mv-recipe-notes").value =
+            savedDetails?.notes || "";
 
         const fields = find("#mv-ingredient-fields");
         const errorBox = find("#mv-editor-error");
@@ -372,6 +463,128 @@
         find("#mv-add-ingredient").onclick =
             () => addIngredient();
 
+        find("#mv-eva-generate").onclick =
+            async () => {
+
+                if (busy) return;
+
+                const title =
+                    find("#mv-meal-title").value.trim();
+
+                const servings = Number(
+                    find("#mv-eva-servings").value
+                );
+
+                const aiStatus =
+                    find("#mv-eva-status");
+
+                if (!title) {
+
+                    aiStatus.textContent =
+                        "Enter a meal name first.";
+
+                    return;
+                }
+
+                if (
+                    !Number.isInteger(servings) ||
+                    servings < 1 ||
+                    servings > 12
+                ) {
+
+                    aiStatus.textContent =
+                        "Choose 1–12 servings.";
+
+                    return;
+                }
+
+                if (
+                    [...fields.children].some(row =>
+                        row.querySelector(
+                            ".mv-ingredient-name"
+                        ).value.trim()
+                    ) ||
+                    find("#mv-cooking-steps").value.trim()
+                ) {
+
+                    if (!window.confirm(
+                        "Replace the current draft ingredients and instructions?"
+                    )) return;
+                }
+
+                setBusy(true);
+
+                aiStatus.textContent =
+                    "EVA is preparing your complete recipe...";
+
+                try {
+
+                    const recipe = await request(
+                        "/api/meals/generate",
+                        {
+                            method: "POST",
+                            headers: {
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({
+                                title,
+                                servings
+                            })
+                        }
+                    );
+
+                    if (
+                        !Array.isArray(recipe.ingredients) ||
+                        !Array.isArray(recipe.steps) ||
+                        !recipe.steps.length
+                    ) {
+
+                        throw new Error(
+                            "EVA returned an incomplete recipe."
+                        );
+                    }
+
+                    find("#mv-meal-title").value =
+                        recipe.title;
+
+                    find("#mv-eva-servings").value =
+                        recipe.servings;
+
+                    find("#mv-prep-time").value =
+                        recipe.prep_time;
+
+                    find("#mv-cook-time").value =
+                        recipe.cook_time;
+
+                    find("#mv-cooking-steps").value =
+                        recipe.steps.join("\\n");
+
+                    find("#mv-recipe-notes").value =
+                        recipe.notes || "";
+
+                    fields.replaceChildren();
+
+                    for (const ingredient of recipe.ingredients) {
+
+                        addIngredient(
+                            ingredient.name,
+                            ingredient.quantity
+                        );
+                    }
+
+                    aiStatus.textContent =
+                        "Recipe ready! Review and save your dinner.";
+
+                } catch (error) {
+
+                    aiStatus.textContent = error.message;
+
+                } finally {
+
+                    setBusy(false);
+                }
+            };
+
         find("#mv-cancel-editor").onclick =
             discardEditor;
 
@@ -435,7 +648,37 @@
                                 ingredients:
                                     ingredients.filter(
                                         item => item.name
-                                    )
+                                    ),
+
+                                recipe_details: {
+
+                                    servings: find(
+                                        "#mv-eva-servings"
+                                    ).value
+                                        ? Number(find(
+                                            "#mv-eva-servings"
+                                        ).value)
+                                        : null,
+
+                                    prep_time: Number(
+                                        find("#mv-prep-time").value
+                                    ),
+
+                                    cook_time: Number(
+                                        find("#mv-cook-time").value
+                                    ),
+
+                                    steps: find(
+                                        "#mv-cooking-steps"
+                                    ).value
+                                     .split("\\n")
+                                     .map(step => step.trim())
+                                     .filter(Boolean),
+
+                                    notes: find(
+                                        "#mv-recipe-notes"
+                                    ).value.trim()
+                                }
                             })
                         }
                     );
@@ -527,7 +770,7 @@
         busy = value;
 
         page.querySelectorAll(
-            "#mv-planner button, #mv-planner input"
+            "#mv-planner button, #mv-planner input, #mv-planner textarea"
         ).forEach(control => {
             if (value && !control.disabled) {
                 control.dataset.mvLocked = "1";
@@ -571,7 +814,7 @@
             );
 
             card.appendChild(
-                button("View ingredients", () => {
+                button("View dinner recipe", () => {
 
                     expanded.add(today);
                     renderWeek();
@@ -865,6 +1108,80 @@
                             "mv-secondary"
                         )
                     );
+                }
+
+                if (meal?.recipe_details) {
+
+                    const recipe = meal.recipe_details;
+
+                    const cooking = el(
+                        "section", "", "mv-cooking-mode"
+                    );
+
+                    cooking.appendChild(
+                        el("h3", "Cooking instructions")
+                    );
+
+                    const summary = [
+                        recipe.servings
+                            ? `${recipe.servings} servings`
+                            : "",
+                        `${recipe.prep_time} min prep`,
+                        `${recipe.cook_time} min cook`
+                    ].filter(Boolean).join(" · ");
+
+                    cooking.appendChild(
+                        el("p", summary, "muted")
+                    );
+
+                    for (const [index, step] of
+                         recipe.steps.entries()) {
+
+                        const row = el(
+                            "label", "", "mv-cooking-step"
+                        );
+
+                        const checkbox =
+                            document.createElement("input");
+
+                        checkbox.type = "checkbox";
+
+                        const instruction = el(
+                            "span", `${index + 1}. ${step}`
+                        );
+
+                        checkbox.onchange = () => {
+                            row.classList.toggle(
+                                "mv-step-complete",
+                                checkbox.checked
+                            );
+                        };
+
+                        row.append(checkbox, instruction);
+
+                        cooking.appendChild(row);
+                    }
+
+                    if (!recipe.steps.length) {
+
+                        cooking.appendChild(
+                            el("p",
+                                "No instructions saved yet.",
+                                "muted")
+                        );
+                    }
+
+                    if (recipe.notes) {
+
+                        cooking.append(
+                            el("h3", "Recipe notes"),
+                            el("p",
+                                recipe.notes,
+                                "mv-cooking-notes")
+                        );
+                    }
+
+                    details.appendChild(cooking);
                 }
 
                 card.appendChild(details);
