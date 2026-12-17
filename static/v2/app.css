@@ -322,3 +322,32 @@ a {
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+
+
+/* V2 — Bottom safe area correction */
+
+html,
+body {
+    background-color: var(--surface);
+    overscroll-behavior-y: none;
+}
+
+body::after {
+    content: "";
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: env(safe-area-inset-bottom, 0px);
+    background: var(--surface);
+    pointer-events: none;
+    z-index: 99;
+}
+
+
+
+/* EVA header icon contrast correction */
+
+#eva-button {
+    color: var(--text);
+}

@@ -1,0 +1,350 @@
+/* Moore Family Hub — Calendar-first kiosk */
+
+body.kiosk-mode {
+    background: var(--background);
+}
+
+.kiosk-mode .app-page {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    animation: none !important;
+}
+
+.kiosk-mode #app-content {
+    top: 65px;
+    bottom: 49px;
+    padding: 6px;
+}
+
+.kiosk-mode .app-header {
+    height: 64px;
+    padding: 4px 12px;
+    gap: 14px;
+}
+
+.kiosk-mode .brand {
+    font-size: 11px;
+}
+
+.kiosk-mode .kiosk-clock {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+}
+
+.kiosk-mode .kiosk-time {
+    font-size: 27px;
+    font-weight: 750;
+    line-height: 1.1;
+    font-variant-numeric: tabular-nums;
+}
+
+.kiosk-mode .kiosk-date {
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.kiosk-mode .kiosk-weather {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+    padding-left: 15px;
+    border-left: 1px solid var(--border);
+}
+
+.kiosk-mode .kiosk-temperature {
+    font-size: 27px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.kiosk-mode .kiosk-weather-detail {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.kiosk-mode #app-navigation button {
+    min-height: 48px;
+    flex-direction: row;
+    gap: 8px;
+    font-size: 13px;
+}
+
+.kiosk-mode button {
+    touch-action: manipulation;
+}
+
+/* Full-screen calendar */
+
+.kiosk-mode #app-content.calendar-active {
+    overflow: hidden;
+}
+
+.kiosk-mode [data-page="calendar"]:not([hidden]) {
+    display: grid;
+    grid-template-rows:
+        44px 19px minmax(0, 1fr) auto;
+    height: 100%;
+    min-height: 0;
+    gap: 4px;
+}
+
+.kiosk-mode .cal-heading,
+.kiosk-mode [data-page="calendar"] > p.muted:not(#cal-status),
+.kiosk-mode [data-page="calendar"] > .overview-section {
+    display: none;
+}
+
+.kiosk-mode .cal-toolbar {
+    grid-template-columns:
+        44px minmax(0, 1fr) 44px;
+    margin: 0;
+}
+
+.kiosk-mode .cal-toolbar h2 {
+    font-size: 23px;
+}
+
+.kiosk-mode .cal-weekdays {
+    margin: 0;
+    align-items: center;
+}
+
+.kiosk-mode .cal-weekdays span {
+    font-size: 12px;
+}
+
+.kiosk-mode .cal-grid {
+    min-height: 0;
+    grid-auto-rows: minmax(0, 1fr);
+    gap: 3px;
+}
+
+.kiosk-mode .cal-grid > div {
+    background: var(--surface);
+    border-radius: 4px;
+    opacity: 0.5;
+}
+
+.kiosk-mode .cal-day {
+    min-height: 0;
+    height: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    align-items: stretch;
+    text-align: left;
+    gap: 2px;
+    padding: 4px 5px;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+}
+
+.kiosk-mode .cal-day-number {
+    font-size: 15px;
+    line-height: 17px;
+    font-weight: 650;
+}
+
+.kiosk-mode .cal-day.current-day {
+    border: 2px solid var(--accent);
+}
+
+.kiosk-mode .cal-day.selected {
+    background: var(--surface);
+    color: var(--text);
+    border: 2px solid var(--muted);
+}
+
+.kiosk-mode .cal-day.current-day .cal-day-number {
+    color: var(--accent-text, white);
+    background: var(--accent);
+    border-radius: 4px;
+    width: fit-content;
+    padding: 0 5px;
+}
+
+.kiosk-mode .cal-dots {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    height: auto;
+    min-height: 0;
+    gap: 2px;
+}
+
+.kiosk-mode .kiosk-event-title {
+    display: block;
+    color: white;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 550;
+    line-height: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.kiosk-mode .cal-controls {
+    display: flex;
+    justify-content: center;
+    margin: 0;
+    gap: 8px;
+}
+
+.kiosk-mode .cal-controls button {
+    min-height: 44px;
+    padding: 4px 14px;
+}
+
+.kiosk-mode #cal-status {
+    position: fixed;
+    bottom: 98px;
+    right: 14px;
+    background: var(--surface);
+    padding: 6px 10px;
+    z-index: 105;
+}
+
+/* Daily agenda popup */
+
+.kiosk-mode .kiosk-agenda-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.kiosk-mode .kiosk-agenda-dialog {
+    width: min(620px, 95vw);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+}
+
+.kiosk-mode .kiosk-dialog-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.kiosk-mode .kiosk-dialog-heading button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 22px;
+}
+
+.kiosk-mode .kiosk-agenda-dialog .overview-section {
+    padding: 8px 0;
+    border: 0;
+}
+
+.kiosk-mode .kiosk-agenda-dialog #cal-editor {
+    margin: 8px 0;
+    padding: 12px;
+}
+
+.kiosk-mode .kiosk-agenda-dialog #cal-agenda {
+    gap: 6px;
+}
+
+/* Calendar-first visual polish */
+
+.kiosk-mode [data-page="calendar"]:not([hidden]) {
+    grid-template-rows:
+        44px 20px minmax(0, 1fr);
+}
+
+.kiosk-mode .kiosk-calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-width: 0;
+}
+
+.kiosk-mode .kiosk-calendar-header .cal-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+}
+
+.kiosk-mode .cal-toolbar button {
+    width: 44px;
+    min-width: 44px;
+}
+
+.kiosk-mode .cal-toolbar h2 {
+    font-size: 22px;
+    min-width: 190px;
+    white-space: nowrap;
+}
+
+.kiosk-mode .kiosk-calendar-header .cal-controls {
+    margin: 0;
+    gap: 6px;
+}
+
+.kiosk-mode .cal-day-number {
+    font-size: 18px;
+    line-height: 20px;
+}
+
+.kiosk-mode .kiosk-event-title {
+    font-size: 12px;
+    line-height: 15px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.kiosk-mode .cal-day {
+    padding: 5px 6px;
+}
+
+.kiosk-mode .cal-grid > .kiosk-outside-day {
+    padding: 5px 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    opacity: 0.65;
+}
+
+.kiosk-mode #eva-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: auto;
+    min-width: 86px;
+    height: 44px;
+    padding: 0 12px;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-text, white);
+    font-size: 15px;
+    font-weight: 750;
+}
+
+:root[data-theme="dark"]
+.kiosk-mode #eva-button {
+    border: 1px solid var(--border);
+}

@@ -253,3 +253,59 @@
     navigate("today");
 
 })();
+
+
+/* Synchronize browser system colors with the active theme. */
+
+(() => {
+
+    function syncSystemColors() {
+
+        const surface = getComputedStyle(
+            document.body
+        ).getPropertyValue("--surface").trim();
+
+        if (!surface || !CSS.supports("color", surface)) {
+            return;
+        }
+
+        let meta = document.querySelector(
+            'meta[name="theme-color"]'
+        );
+
+        if (!meta) {
+            meta = document.createElement("meta");
+            meta.name = "theme-color";
+            document.head.appendChild(meta);
+        }
+
+        meta.content = surface;
+    }
+
+    const observer = new MutationObserver(
+        syncSystemColors
+    );
+
+    for (const target of [
+        document.documentElement,
+        document.body
+    ]) {
+        observer.observe(target, {
+            attributes: true,
+            attributeFilter: [
+                "class", "style", "data-theme"
+            ]
+        });
+    }
+
+    window.matchMedia(
+        "(prefers-color-scheme: dark)"
+    ).addEventListener("change", syncSystemColors);
+
+    window.addEventListener(
+        "pageshow", syncSystemColors
+    );
+
+    syncSystemColors();
+
+})();

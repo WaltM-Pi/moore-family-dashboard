@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+    <meta name="theme-color" content="#fafafa">
+
+    <title>Moore Family Hub 2.0</title>
+
+    <link rel="stylesheet" href="/static/v2/app.css?v=4">
+    <link rel="stylesheet" href="/static/v2/today.css?v=2">
+    <link rel="stylesheet" href="/static/v2/calendar.css?v=2">
+    <link rel="stylesheet" href="/static/v2/meals.css?v=4">
+    <link rel="stylesheet" href="/static/v2/recipes.css?v=3">
+    <link rel="stylesheet" href="/static/v2/groceries.css?v=3">
+    <link rel="stylesheet" href="/static/v2/tasks.css?v=5">
+    <link rel="stylesheet" href="/static/v2/notifications.css?v=1">
+    <link rel="stylesheet" href="/static/v2/eva.css?v=2">
+    <link rel="stylesheet" href="/static/v2/eva-memory.css?v=1">
+    <link rel="stylesheet" href="/static/v2/eva-voice.css?v=1">
+    <link rel="manifest" href="/static/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png?v=2">
+    <link rel="icon" href="/static/icons/favicon-32.png?v=2">
+    <link rel="stylesheet" href="/static/kiosk/kiosk.css?v=4">
+</head>
+
+<body class="kiosk-mode">
+
+    <header class="app-header">
+
+        <span class="brand family-brand">
+            <img src="/static/icons/family-brand.png?v=2"
+                 alt=""
+                 width="32"
+                 height="32">
+            <span>MOORE FAMILY HUB</span>
+        </span>
+
+        <div class="header-actions">
+
+            <button id="eva-button"
+                    type="button"
+                    aria-label="Open EVA">✦</button>
+
+            <button id="notification-button"
+                    aria-label="Notifications">
+            </button>
+
+            <button id="settings-button"
+                    aria-label="Settings">
+            </button>
+
+        </div>
+
+    </header>
+
+    <main id="app-content">
+
+        <section class="app-page" data-page="today">
+
+            <p id="today-date" class="eyebrow"></p>
+
+            <h1>Today</h1>
+
+            <p id="greeting" class="muted"></p>
+
+            <div class="weather-summary">
+
+                <span>LOCAL WEATHER</span>
+
+                <h2>Weather</h2>
+
+                <p>Live weather integration coming next.</p>
+
+            </div>
+
+            <section class="overview-section">
+                <h2>Today's schedule</h2>
+                <p class="muted">Calendar integration pending.</p>
+            </section>
+
+            <section class="overview-section">
+                <h2>Household tasks</h2>
+                <p class="muted">Task integration pending.</p>
+            </section>
+
+            <section class="overview-section">
+                <h2>Tonight's dinner</h2>
+                <p class="muted">Meal integration pending.</p>
+            </section>
+
+            <section class="overview-section">
+                <h2>Grocery list</h2>
+                <p class="muted">Shopping integration pending.</p>
+            </section>
+
+            <section class="overview-section">
+                <h2>Ask EVA</h2>
+                <p class="muted">Your household assistant.</p>
+
+                <button id="eva-today-button"
+                        class="ev-primary"
+                        type="button">
+                    Open EVA
+                </button>
+            </section>
+
+        </section>
+
+        <section class="app-page"
+                 data-page="calendar" hidden>
+            <h1>Calendar</h1>
+            <p class="muted">Your family schedule.</p>
+        </section>
+
+        <section class="app-page"
+                 data-page="meals" hidden>
+            <h1>Meals</h1>
+            <p class="muted">Meal planner and recipe book.</p>
+        </section>
+
+        <section class="app-page"
+                 data-page="groceries" hidden>
+            <h1>Groceries</h1>
+            <p class="muted">Your shared shopping list.</p>
+        </section>
+
+        <section class="app-page"
+                 data-page="tasks" hidden>
+            <h1>Tasks</h1>
+            <p class="muted">Household responsibilities.</p>
+        </section>
+
+        <section class="app-page"
+                 data-page="settings" hidden>
+
+            <h1>Settings</h1>
+
+            <section class="overview-section">
+
+                <h2>Appearance</h2>
+
+                <label for="accent-color">
+                    Accent color
+                </label>
+
+                <input type="color"
+                       id="accent-color"
+                       value="#172b43">
+
+                <div id="theme-presets"></div>
+
+                <label for="display-mode">
+                    Display mode
+                </label>
+
+                <select id="display-mode">
+                    <option value="light">Light</option>
+                    <option value="dark">Dark</option>
+                    <option value="system">System</option>
+                </select>
+
+                <button id="reset-theme">
+                    Reset appearance
+                </button>
+
+            </section>
+
+        </section>
+
+        <section class="app-page"
+                 data-page="notifications" hidden>
+
+            <h1>Notifications</h1>
+
+            <a href="/static/notifications.html">
+                Manage device notifications
+            </a>
+
+        </section>
+
+        <section class="app-page"
+                 data-page="eva" hidden>
+        </section>
+
+    </main>
+
+    <nav id="app-navigation"
+         aria-label="Main navigation">
+    </nav>
+
+    <script src="/static/v2/app.js?v=3"></script>
+
+    <script src="/static/v2/today.js?v=2"></script>
+    <script src="/static/kiosk/calendar.js?v=5"></script>
+    <script src="/static/v2/meals.js?v=5"></script>
+    <script src="/static/v2/eva-week.js?v=1"></script>
+    <script src="/static/recipe-quantities.js?v=1"></script>
+    <script src="/static/recipe-import.js?v=1"></script>
+    <script src="/static/recipe-scaling.js?v=2"></script>
+    <script src="/static/v2/recipe-scheduling.js?v=1"></script>
+    <script src="/static/v2/recipes.js?v=4"></script>
+    <script src="/static/v2/grocery-queue.js?v=1"></script>
+    <script src="/static/v2/groceries.js?v=3"></script>
+    <script src="/static/pwa.js?v=1"></script>
+    <script src="/static/v2/chore-editor.js?v=1"></script>
+    <script src="/static/v2/tasks.js?v=5"></script>
+    <script src="/static/v2/notifications.js?v=1"></script>
+    <script src="/static/v2/eva.js?v=5"></script>
+    <script src="/static/v2/eva-memory.js?v=1"></script>
+    <script src="/static/v2/eva-voice.js?v=1"></script>
+    <script src="/static/kiosk/kiosk.js?v=5"></script>
+</body>
+</html>

@@ -8,8 +8,8 @@
     "scope": "/",
     "display": "standalone",
     "orientation": "any",
-    "background_color": "#fafafa",
-    "theme_color": "#fafafa",
+    "background_color": "#1c1f23",
+    "theme_color": "#1c1f23",
     "categories": [
         "lifestyle",
         "productivity",
@@ -35,4 +35,4 @@
             "purpose": "maskable"
         }
     ]
-}
+}\n
